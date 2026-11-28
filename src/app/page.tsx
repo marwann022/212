@@ -7,6 +7,7 @@ import { Sectors } from "@/components/sections/Sectors";
 import { Journey } from "@/components/sections/Journey";
 import { ContactFooter } from "@/components/sections/ContactFooter";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { OriginalStory } from "@/components/sections/OriginalStory";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       <WhoWeHelp />
       <Sectors />
       <Journey />
+      <OriginalStory />
       <ContactFooter />
       <ScrollToTop />
     </main>

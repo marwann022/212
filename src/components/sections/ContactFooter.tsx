@@ -1,10 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
-export function ContactFooter() {
+export function ContactFooter({ showCta = true }: { showCta?: boolean }) {
   return (
     <>
-      <section id="contact" className="contact-cta" aria-labelledby="contact-title">
+      {showCta && <section id="contact" className="contact-cta" aria-labelledby="contact-title">
         <Image
           src="/images/contact/market-expansion.png"
           alt="Aerial view connecting Egypt with Gulf and North African markets"
@@ -17,14 +18,14 @@ export function ContactFooter() {
           <p className="section-index"><span>06</span> START A CONVERSATION</p>
           <h2 id="contact-title">Your next market<br />starts with one<br /><em>conversation.</em></h2>
           <p>Tell us what you are building, where you want to go, and what stands between the two.</p>
-          <a href="mailto:info@212franchise.com">
+          <Link href="/contactus">
             <span>Tell us about the opportunity</span><ArrowUpRight size={27} strokeWidth={1.3} />
-          </a>
+          </Link>
         </div>
         <div className="contact-coordinates" aria-hidden="true">
           <span>CAIRO · 30.0444° N</span><i /><span>GULF · NORTH AFRICA</span>
         </div>
-      </section>
+      </section>}
 
       <footer className="site-footer">
         <div>
@@ -38,7 +39,13 @@ export function ContactFooter() {
           <a href="mailto:info@212franchise.com">info@212franchise.com</a>
           <a href="tel:+20222611018">+20 2 2261 1018</a>
           <a href="tel:+201200925552">+20 120 092 5552</a>
+          <a href="https://wa.me/201200925552" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </div>
+        <nav className="footer-links" aria-label="Additional pages">
+          <Link href="/about-us">About us</Link>
+          <Link href="/franchise-opportunities">Franchise opportunities</Link>
+          <Link href="/contactus">Contact us</Link>
+        </nav>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} 212°F Franchise Egypt</span>
           <a href="#top">Back to top ↑</a>

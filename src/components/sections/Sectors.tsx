@@ -2,7 +2,9 @@
 
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
+import { sectors as sectorDetails } from "@/data/site-content";
 
 const sectors = [
   {
@@ -83,7 +85,7 @@ export function Sectors() {
               <h3>{sector.name}</h3>
               <div className="sector-panel-detail">
                 <p>{sector.detail}</p>
-                <a href="#contact" aria-label={`Discuss ${sector.name}`}><ArrowUpRight size={24} /></a>
+                <Link href={`/${sectorDetails[index].slug}`} aria-label={`Explore ${sector.name}`}><ArrowUpRight size={24} /></Link>
               </div>
             </div>
           </article>

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -96,7 +97,7 @@ export function Pillars() {
           </article>
         ))}
       </div>
-      <div className="build-next"><a href="#contact">Discuss your next opportunity</a></div>
+      <div className="build-next"><Link href="/contactus">Discuss your next opportunity</Link></div>
     </section>
   );
 }

@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
-  { href: "#story", label: "Story" },
-  { href: "#opportunities", label: "What we build" },
-  { href: "#sectors", label: "Sectors" },
-  { href: "#process", label: "How we work" },
+  { href: "/about-us", label: "About" },
+  { href: "/#opportunities", label: "What we build" },
+  { href: "/#sectors", label: "Sectors" },
+  { href: "/#process", label: "How we work" },
 ];
 
 export function Navbar() {
@@ -48,19 +49,19 @@ export function Navbar() {
 
   return (
     <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
-      <a href="#top" className="brand-mark" aria-label="212°F Franchise Egypt home" onClick={() => setOpen(false)}>
+      <Link href="/" className="brand-mark" aria-label="212°F Franchise Egypt home" onClick={() => setOpen(false)}>
         <Image src="/images/brand/212-logo.png" alt="212°F Franchise Egypt" width={2048} height={1443} priority />
-      </a>
+      </Link>
 
       <nav className="desktop-nav" aria-label="Primary navigation">
         {links.map((link) => (
-          <a key={link.href} href={link.href}>{link.label}</a>
+          <Link key={link.href} href={link.href}>{link.label}</Link>
         ))}
       </nav>
 
-      <a className="nav-cta" href="#contact">
+      <Link className="nav-cta" href="/contactus">
         Start a conversation <ArrowUpRight size={16} strokeWidth={1.8} />
-      </a>
+      </Link>
 
       <button
         ref={toggle}
@@ -78,11 +79,11 @@ export function Navbar() {
         <p>FRANCHISE EGYPT</p>
         <nav aria-label="Mobile navigation">
           {links.map((link, index) => (
-            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+            <Link key={link.href} href={link.href} onClick={() => setOpen(false)}>
               <span>0{index + 1}</span>{link.label}
-            </a>
+            </Link>
           ))}
-          <a href="#contact" onClick={() => setOpen(false)}><span aria-hidden="true">↗</span>Start a conversation</a>
+          <Link href="/contactus" onClick={() => setOpen(false)}><span aria-hidden="true">↗</span>Start a conversation</Link>
         </nav>
       </div>
     </header>
