@@ -47,11 +47,25 @@ main { padding-top: var(--nav-height); }
 .brand-mark { display: block; height: 66px; overflow: hidden; position: relative; width: 122px; z-index: 32; }
 .brand-mark img { height: auto; left: -7px; object-fit: contain; position: absolute; top: -7px; width: 136px; }
 .site-header:has(.menu-trigger.is-open) .brand-mark { background: var(--paper); }
-.desktop-nav { display: flex; gap: min(3vw, 48px); }
-.desktop-nav a { font-size: 12px; font-weight: 700; letter-spacing: .08em; position: relative; text-transform: uppercase; }
-.desktop-nav a::after { background: var(--red); bottom: -9px; content: ""; height: 2px; left: 0; position: absolute; transform: scaleX(0); transform-origin: right; transition: transform .35s ease; width: 100%; }
-.desktop-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
-.nav-cta { align-items: center; display: flex; font-size: 13px; font-weight: 700; gap: 9px; justify-self: end; }
+.desktop-nav { align-items: center; display: flex; gap: min(3vw, 48px); }
+.desktop-nav > a, .nav-products > a { font-size: 12px; font-weight: 700; letter-spacing: .08em; position: relative; text-transform: uppercase; }
+.desktop-nav > a::after, .nav-products > a::after { background: var(--red); bottom: -9px; content: ""; height: 2px; left: 0; position: absolute; transform: scaleX(0); transform-origin: right; transition: transform .35s ease; width: 100%; }
+.desktop-nav > a:hover::after, .desktop-nav > a[aria-current="page"]::after, .nav-products > a:hover::after, .nav-products.is-active > a::after { transform: scaleX(1); transform-origin: left; }
+.desktop-nav > a[aria-current="page"], .nav-products.is-active > a { color: var(--red); }
+.nav-products { align-items: center; display: flex; gap: 5px; position: relative; }
+.nav-products > button { align-items: center; background: transparent; border: 0; color: var(--navy); cursor: pointer; display: flex; height: 32px; justify-content: center; padding: 0; width: 25px; }
+.nav-products > button svg, .mobile-products-row button svg { transition: transform .28s ease; }
+.nav-products > button[aria-expanded="true"] svg, .mobile-products-row button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav-products-menu { background: var(--paper); border: 1px solid var(--hairline); box-shadow: 0 18px 35px rgba(23,43,73,.14); left: -22px; min-width: 345px; opacity: 0; padding: 20px 22px 13px; pointer-events: none; position: absolute; top: calc(100% + 18px); transform: translateY(-8px); transition: opacity .22s ease, transform .22s ease, visibility .22s ease; visibility: hidden; z-index: 35; }
+.nav-products-menu.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); visibility: visible; }
+.nav-products-menu::before { background: var(--red); content: ""; height: 3px; left: -1px; position: absolute; right: -1px; top: -1px; }
+.nav-products-menu p { color: var(--red); font-size: 10px; font-weight: 800; letter-spacing: .16em; margin: 0 0 14px; text-transform: uppercase; }
+.nav-products-menu a { align-items: baseline; border-top: 1px solid var(--hairline); display: flex; font-size: 13px; font-weight: 700; gap: 14px; letter-spacing: -.02em; line-height: 1.3; padding: 14px 0; text-transform: uppercase; transition: color .2s ease, padding-left .2s ease; }
+.nav-products-menu a:hover, .nav-products-menu a[aria-current="page"] { color: var(--red); padding-left: 5px; }
+.nav-products-menu a span { color: var(--red); font-size: 10px; letter-spacing: .08em; }
+.nav-cta { align-items: center; display: flex; font-size: 13px; font-weight: 700; gap: 9px; justify-self: end; position: relative; }
+.nav-cta[aria-current="page"] { color: var(--red); }
+.nav-cta[aria-current="page"]::after { background: var(--red); bottom: -9px; content: ""; height: 2px; left: 0; position: absolute; width: 100%; }
 .menu-trigger, .mobile-panel { display: none; }
 
 .hero { min-height: calc(100svh - var(--nav-height)); overflow: hidden; padding: 56px min(4.2vw, 72px) 50px; position: relative; }
@@ -250,7 +264,7 @@ main { padding-top: var(--nav-height); }
 .detail-brief a { border: 1px solid var(--navy); display: inline-flex; font-size: 14px; font-weight: 700; min-height: 50px; padding: 15px 20px; transition: background .2s ease, color .2s ease; }
 .detail-brief a:hover { background: var(--navy); color: white; }
 
-.detail-page { overflow: hidden; }
+.detail-page { overflow: clip; }
 .detail-hero { background: var(--paper); display: grid; grid-template-columns: 1.05fr .95fr; min-height: min(790px, calc(100svh - var(--nav-height))); }
 .detail-hero-copy { align-self: center; padding: clamp(55px, 7vw, 120px) clamp(24px, 6vw, 100px); }
 .detail-hero h1 { font-size: clamp(50px, 6.6vw, 115px); font-weight: 600; letter-spacing: -.075em; line-height: .87; margin: 70px 0 35px; text-transform: uppercase; overflow-wrap: anywhere; }
@@ -397,6 +411,13 @@ main { padding-top: var(--nav-height); }
   .mobile-panel nav { margin-top: 24px; }
   .mobile-panel a { align-items: baseline; border-bottom: 1px solid rgba(255,255,255,.16); display: flex; font-size: clamp(23px, 7vw, 48px); font-weight: 700; letter-spacing: -.05em; min-height: 48px; padding: 10px 0; }
   .mobile-panel a span { color: #ef5054; font-size: 10px; letter-spacing: .08em; margin-right: 20px; }
+  .mobile-panel a[aria-current="page"], .mobile-products.is-active .mobile-products-row > a { color: #ff777a; }
+  .mobile-products-row { align-items: center; border-bottom: 1px solid rgba(255,255,255,.16); display: flex; }
+  .mobile-products-row > a { border-bottom: 0; flex: 1; }
+  .mobile-products-row button { align-items: center; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.2); color: white; cursor: pointer; display: flex; height: 46px; justify-content: center; width: 48px; }
+  .mobile-products-menu { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .36s cubic-bezier(.2,.8,.2,1), opacity .25s ease; }
+  .mobile-products-menu.is-open { max-height: 600px; opacity: 1; }
+  .mobile-products-menu a { border-bottom-color: rgba(255,255,255,.1); font-size: 14px; letter-spacing: .015em; line-height: 1.35; min-height: 48px; padding: 12px 8px 12px 28px; text-transform: uppercase; }
   .hero { padding-top: 42px; }
   .hero-content { max-width: 690px; padding-top: 0; }
   .hero-visual { height: 58vh; margin: 54px 0 -50px auto; position: relative; right: auto; width: 88%; }

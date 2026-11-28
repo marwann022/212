@@ -43,8 +43,10 @@ export function ProductsIndexPage() {
         <div className="ep-product-index-counter"><strong>05</strong><span>product areas</span></div>
       </div>
       <div className="ep-product-list">{products.map((product, index) => <article className="ep-product-row" key={product.slug} data-reveal>
-        <Link className="ep-product-row-image" href={`/products/${product.slug}`} aria-label={`View ${product.title}`}><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 800px) 100vw, 36vw" /><span>0{index + 1} / 0{products.length}</span></Link>
-        <div className="ep-product-row-copy"><p className="ep-product-category">{product.eyebrow}</p><h3>{product.title}</h3><p>{product.summary}</p><ProductLink href={`/products/${product.slug}`}>View product</ProductLink></div>
+        <Link className="ep-product-row-link" href={`/products/${product.slug}`} aria-label={`Open ${product.title} product page`}>
+          <div className="ep-product-row-image"><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 800px) 100vw, 36vw" /><span>0{index + 1} / 0{products.length}</span></div>
+          <div className="ep-product-row-copy"><p className="ep-product-category">{product.eyebrow}</p><h3>{product.title}</h3><p>{product.summary}</p><span className="ep-product-open">Open product page <Eye size={19} strokeWidth={1.7} aria-hidden="true" /></span></div>
+        </Link>
       </article>)}</div>
     </section>
     <section className="ep-products-close" data-reveal><PageLabel number="212°F">THE REGIONAL PLATFORM</PageLabel><p>The product is the starting point. We help put the right distribution, technical support, and project relationships around it.</p><Link className="ep-plain-button" href="/contactus">Discuss a product area <MessageCircle size={18} aria-hidden="true" /></Link></section>
