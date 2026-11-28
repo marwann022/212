@@ -1,32 +1,65 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { Send } from "lucide-react";
+
+type FormState = "idle" | "sending" | "sent";
 
 export function ContactForm() {
-  const [status, setStatus] = useState("");
+  const [state, setState] = useState<FormState>("idle");
+  const [error, setError] = useState("");
+  const [submissionId, setSubmissionId] = useState("");
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const name = String(form.get("name") || "").trim();
-    const phone = String(form.get("phone") || "").trim();
-    const email = String(form.get("email") || "").trim();
-    const message = String(form.get("message") || "").trim();
-    const subject = encodeURIComponent(`212°F enquiry from ${name}`);
-    const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}\nEmail: ${email}\n\n${message}`);
-    setStatus("Your email app is opening with your enquiry ready to send.");
-    window.location.href = `mailto:info@212franchise.com?subject=${subject}&body=${body}`;
+    if (state !== "idle") return;
+
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const id = submissionId || crypto.randomUUID();
+    setSubmissionId(id);
+    setState("sending");
+    setError("");
+
+    try {
+      const response = await fetch("/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          name: fields.get("name"),
+          phone: fields.get("phone"),
+          company: fields.get("company"),
+          description: fields.get("description"),
+          website: fields.get("website"),
+          submissionId: id,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.ok !== true) {
+        throw new Error(result.error || "We couldn't send your enquiry. Please try again or email us directly.");
+      }
+      form.reset();
+      setState("sent");
+    } catch (reason) {
+      setError(reason instanceof Error && reason.name !== "TimeoutError" ? reason.message : "We couldn't confirm delivery. Please try again or email us directly.");
+      setState("idle");
+    }
   }
 
   return (
-    <form className="detail-contact-form" onSubmit={onSubmit}>
-      <label>Name<input name="name" autoComplete="name" required /></label>
-      <label>Phone number<input name="phone" type="tel" autoComplete="tel" required /></label>
-      <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-      <label>Message<textarea name="message" rows={5} required /></label>
-      <button type="submit">Continue in email</button>
-      <p className="form-note">Your email app will open with this message. Please send it there to complete your enquiry.</p>
-      <p className="form-status" role="status">{status}</p>
+    <form className="detail-contact-form" onSubmit={onSubmit} aria-busy={state === "sending"}>
+      <label>Name<input name="name" autoComplete="name" required maxLength={120} disabled={state !== "idle"} /></label>
+      <label>Contact number<input name="phone" type="tel" autoComplete="tel" required maxLength={40} disabled={state !== "idle"} /></label>
+      <label>Company<input name="company" autoComplete="organization" maxLength={160} disabled={state !== "idle"} /></label>
+      <label>Description<textarea name="description" rows={4} required maxLength={5000} disabled={state !== "idle"} /></label>
+      <div className="form-honeypot" aria-hidden="true"><label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <button type="submit" disabled={state !== "idle"}>
+        <span>{state === "sending" ? "Sending…" : state === "sent" ? "Enquiry sent" : "Send enquiry"}</span>
+        <Send size={19} strokeWidth={1.8} aria-hidden="true" />
+      </button>
+      {state === "sent" && <p className="form-status is-success" role="status">Thank you. Your enquiry has reached our team.</p>}
+      {error && <p className="form-status is-error" role="alert">{error} <a href="mailto:info@212franchise.com">info@212franchise.com</a></p>}
     </form>
   );
 }

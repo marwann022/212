@@ -1,29 +1,30 @@
-import { House, MessageCircle } from "lucide-react";
+import { House } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { ContactForm } from "@/components/ContactForm";
 
 export function ContactFooter({ showCta = true }: { showCta?: boolean }) {
   return (
     <>
       {showCta && <section id="contact" className="contact-cta" aria-labelledby="contact-title">
-        <Image
-          src="/images/contact/market-expansion.png"
-          alt="Aerial view connecting Egypt with Gulf and North African markets"
-          fill
-          sizes="100vw"
-          className="contact-map"
-        />
-        <div className="contact-overlay" aria-hidden="true" />
         <div className="contact-content">
           <p className="section-index"><span>06</span> START A CONVERSATION</p>
-          <h2 id="contact-title">Your next market<br />starts with one<br /><em>conversation.</em></h2>
-          <p>Tell us what you are building, where you want to go, and what stands between the two.</p>
-          <Link href="/contactus">
-            <span>Tell us about the opportunity</span><MessageCircle size={27} strokeWidth={1.3} aria-hidden="true" />
-          </Link>
+          <h2 id="contact-title">Your next market<br />starts with a<br /><em>conversation.</em></h2>
+          <p>Tell us what you are building. We&apos;ll get back to you to discuss the opportunity.</p>
+          <ContactForm />
         </div>
-        <div className="contact-coordinates" aria-hidden="true">
-          <span>CAIRO · 30.0444° N</span><i /><span>GULF · NORTH AFRICA</span>
+        <div className="contact-visual">
+          <Image
+            src="/images/contact/market-expansion.png"
+            alt="Aerial view connecting Egypt with Gulf and North African markets"
+            fill
+            sizes="(max-width: 800px) 100vw, 48vw"
+            className="contact-map"
+          />
+          <div className="contact-visual-shade" aria-hidden="true" />
+          <div className="contact-coordinates" aria-hidden="true">
+            <span>CAIRO · 30.0444° N</span><i /><span>GULF · NORTH AFRICA</span>
+          </div>
         </div>
       </section>}
 

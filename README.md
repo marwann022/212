@@ -18,6 +18,10 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Contact form
+
+The home and Contact Us forms send enquiries to `info@212franchise.com` through Resend. Copy `.env.example` to `.env.local` for local development, then set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. The sender domain must be verified in Resend. Set the same variables in the Vercel preview environment before testing delivery there. `FORM_INBOX` can override the recipient. Without these settings, the form gives a clear delivery error and points visitors to the direct email address.
+
 ## Design direction
 
 Official navy `#253C5F`, red `#D0252A`, charcoal `#282828`, and Helvetica-led typography. Motion is purposeful, accessible, and disabled when reduced motion is requested.
