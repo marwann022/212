@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { Eye } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -60,7 +60,7 @@ export function Sectors() {
               <h3>{product.title}</h3>
               <div className="sector-panel-detail">
                 <p>{product.summary}</p>
-                <Link href={`/products/${product.slug}`} aria-label={`Explore ${product.title}`}><ArrowUpRight size={24} /></Link>
+                <Link href={`/products/${product.slug}`} aria-label={`Explore ${product.title}`}><Eye size={24} aria-hidden="true" /></Link>
               </div>
             </div>
           </article>

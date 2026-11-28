@@ -236,6 +236,7 @@ main { padding-top: var(--nav-height); }
 .footer-links a { color: rgba(255,255,255,.7); }
 .footer-links a:hover { color: white; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.45); display: flex; grid-column: 1 / -1; justify-content: space-between; padding-top: 28px; }
+.footer-bottom a { align-items: center; display: inline-flex; gap: 8px; }
 
 .detail-facts span, .detail-mission article span, .detail-service > div > span { color: var(--red); font-size: 11px; font-weight: 800; letter-spacing: .16em; }
 .detail-brief a { border: 1px solid var(--navy); display: inline-flex; font-size: 14px; font-weight: 700; min-height: 50px; padding: 15px 20px; transition: background .2s ease, color .2s ease; }

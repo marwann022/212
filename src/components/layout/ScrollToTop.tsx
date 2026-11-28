@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { House } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function ScrollToTop() {
@@ -37,7 +37,7 @@ export function ScrollToTop() {
           style={{ strokeDashoffset: 151 - 151 * progress }}
         />
       </svg>
-      <ArrowUp size={17} strokeWidth={1.8} />
+      <House size={17} strokeWidth={1.8} aria-hidden="true" />
     </button>
   );
 }

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { House, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -19,7 +19,7 @@ export function ContactFooter({ showCta = true }: { showCta?: boolean }) {
           <h2 id="contact-title">Your next market<br />starts with one<br /><em>conversation.</em></h2>
           <p>Tell us what you are building, where you want to go, and what stands between the two.</p>
           <Link href="/contactus">
-            <span>Tell us about the opportunity</span><ArrowUpRight size={27} strokeWidth={1.3} />
+            <span>Tell us about the opportunity</span><MessageCircle size={27} strokeWidth={1.3} aria-hidden="true" />
           </Link>
         </div>
         <div className="contact-coordinates" aria-hidden="true">
@@ -49,7 +49,7 @@ export function ContactFooter({ showCta = true }: { showCta?: boolean }) {
         </nav>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} 212°F Franchise Egypt</span>
-          <a href="#top">Back to top ↑</a>
+          <a href="#top"><House size={15} strokeWidth={1.7} aria-hidden="true" />Back to top</a>
         </div>
       </footer>
     </>

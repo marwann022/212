@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { Compass, Hand } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
@@ -53,7 +53,7 @@ export function Hero() {
 
         <div className="hero-actions">
           <a className="primary-action" href="#opportunities">
-            Explore opportunities <ArrowUpRight size={18} />
+            Explore opportunities <Compass size={18} aria-hidden="true" />
           </a>
           <a className="text-action" href="#story">Discover our story</a>
         </div>
@@ -81,7 +81,7 @@ export function Hero() {
       </div>
 
       <a href="#story" className="scroll-cue">
-        <ArrowDown size={16} /> <span>Scroll to the extra degree</span>
+        <Hand size={16} aria-hidden="true" /> <span>Scroll to the extra degree</span>
       </a>
     </section>
   );

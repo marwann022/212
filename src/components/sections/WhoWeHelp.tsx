@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { Building2, Factory, Handshake } from "lucide-react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,16 +12,19 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 const partners = [
   {
     number: "01",
+    icon: Factory,
     title: "Manufacturers",
     detail: "Enter or expand across Gulf and North African markets with a structured commercial platform.",
   },
   {
     number: "02",
+    icon: Handshake,
     title: "Investors & Distributors",
     detail: "Access premium international products and qualified, protected franchise opportunities.",
   },
   {
     number: "03",
+    icon: Building2,
     title: "Developers & Contractors",
     detail: "Source innovative construction, energy, automation, and infrastructure solutions.",
   },
@@ -72,7 +75,7 @@ export function WhoWeHelp() {
             <span>{partner.number}</span>
             <h3>{partner.title}</h3>
             <p>{partner.detail}</p>
-            <ArrowUpRight aria-hidden="true" size={25} strokeWidth={1.4} />
+            <partner.icon aria-hidden="true" size={25} strokeWidth={1.4} />
           </article>
         ))}
       </div>
