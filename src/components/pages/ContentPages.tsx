@@ -1,73 +1,85 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Eye, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
-import { aboutGallery, reasons, services, values, type Sector } from "@/data/site-content";
 import { products } from "@/data/products";
+import { reasons, services, values, type Sector } from "@/data/site-content";
+import { PageMotion } from "./PageMotion";
+import "./editorial-pages.css";
 
-function DetailHero({ eyebrow, title, intro, image, alt }: { eyebrow: string; title: string; intro: string; image: string; alt: string }) {
-  return (
-    <header className="detail-hero">
-      <div className="detail-hero-copy"><p className="section-index"><span>212°F</span> {eyebrow}</p><h1>{title}</h1><p>{intro}</p></div>
-      <div className="detail-hero-image"><Image src={image} alt={alt} fill priority sizes="(max-width: 800px) 100vw, 46vw" /></div>
-    </header>
-  );
+const productImages = [
+  "/images/legacy/pexels-photo-19233057-scaled.webp",
+  "/images/legacy/pexels-photo-4254172-scaled.webp",
+  "/images/legacy/pexels-photo-29224552-scaled.webp",
+  "/images/legacy/pexels-photo-16423104-scaled.webp",
+  "/images/legacy/pexels-photo-27951598-scaled.webp",
+];
+
+function PageLabel({ number, children }: { number: string; children: React.ReactNode }) {
+  return <p className="ep-label"><span>{number}</span>{children}</p>;
 }
 
-function Gallery({ images, title }: { images: { src: string; alt: string }[]; title: string }) {
-  return (
-    <section className="detail-gallery" aria-label={title}>
-      <div className="detail-gallery-heading"><p className="section-index"><span>VISUALS</span> FROM THE ORIGINAL SITE</p><h2>{title}</h2></div>
-      <div className="detail-gallery-grid">{images.map((image) => <div className="detail-gallery-item" key={image.src}><Image src={image.src} alt={image.alt} fill sizes="(max-width: 700px) 86vw, (max-width: 1100px) 43vw, 30vw" /></div>)}</div>
-    </section>
-  );
-}
-
-export function ProductPage({ sector }: { sector: Sector }) {
-  const otherSectors = products.filter((item) => item.slug !== sector.slug);
-  return (
-    <>
-      <DetailHero eyebrow={sector.eyebrow} title={sector.title} intro={sector.summary} image={sector.images[0].src} alt={sector.images[0].alt} />
-      <section className="detail-two-column"><div className="detail-side-label"><p className="section-index"><span>01</span> THE OPPORTUNITY</p><h2>Built around real projects.</h2></div><div className="detail-prose"><p className="detail-lead">{sector.detail}</p><div className="detail-facts"><div><span>PARTNERSHIP MODEL</span><p>{sector.model}</p></div><div><span>MARKETS & APPLICATIONS</span><p>{sector.markets}</p></div></div></div></section>
-      <section className="detail-trends"><div><p className="section-index"><span>02</span> SECTOR TRENDS</p><h2>Where the sector is moving.</h2></div><div>{sector.trends.map((trend, index) => <article key={trend.title}><span>0{index + 1}</span><h3>{trend.title}</h3><p>{trend.description}</p></article>)}</div></section>
-      <Gallery images={sector.images.slice(1)} title="The work behind the opportunity." />
-      <section className="detail-brief"><p className="section-index"><span>03</span> START WITH YOUR BRIEF</p><h2>Tell us what you want to build.</h2><p>{sector.brief}</p><Link href="/contactus">Start a conversation</Link></section>
-      <section className="detail-related"><p className="section-index"><span>EXPLORE</span> OTHER PRODUCTS</p><div>{otherSectors.map((item) => <Link href={`/products/${item.slug}`} key={item.slug}>{item.title}</Link>)}</div></section>
-    </>
-  );
-}
-
-export function AboutPage() {
-  return (
-    <>
-      <DetailHero eyebrow="WHO WE ARE" title="One extra degree changes everything." intro="A regional market expansion platform for manufacturers, product owners, entrepreneurs, and innovators." image={aboutGallery[4].src} alt={aboutGallery[4].alt} />
-      <section className="detail-two-column"><div className="detail-side-label"><p className="section-index"><span>01</span> WHAT IS 212°F?</p><h2>From potential to progress.</h2></div><div className="detail-prose"><p className="detail-lead">We build markets for international manufacturers, build brands for new product owners, and make ideas real for entrepreneurs and innovators. Our role is to create the commercial ecosystem behind market entry: qualified distributors, developer relationships, project pipelines, and lasting partnerships.</p><p>At 211°F, water is hot. At 212°F, it boils. That extra degree generates steam, and steam powers movement. It is the expertise, commitment, and professionalism that can turn a manufacturer into a market leader, a product into a brand, and an idea into a real business.</p></div></section>
-      <section className="detail-mission" id="mission"><div><p className="section-index"><span>02</span> MISSION & VISION</p><h2>Markets that last.<br />Brands that lead.<br />Ideas that matter.</h2></div><div><article><span>OUR MISSION</span><p>We stand hand in hand with manufacturers, product owners, and innovators, building markets, developing brands, and turning ideas into commercial realities across the Gulf Region and North Africa.</p></article><article><span>OUR VISION</span><p>To be the most trusted regional partner for manufacturers, entrepreneurs, and innovators ready to build something that lasts.</p></article></div></section>
-      <section className="detail-services"><div className="detail-section-heading"><p className="section-index"><span>03</span> THREE PILLARS</p><h2>What we do together.</h2></div>{services.map((service, index) => <article key={service.title} className="detail-service"><div className="detail-service-image"><Image src={service.image} alt={`${service.title} concept from the original website`} fill sizes="(max-width: 800px) 100vw, 40vw" /></div><div><span>0{index + 1}</span><h3>{service.title}</h3><p>{service.intro}</p><ul>{service.points.map((point) => <li key={point}>{point}</li>)}</ul></div></article>)}</section>
-      <section className="detail-values"><div><p className="section-index"><span>04</span> OUR VALUES</p><h2>The way we work.</h2></div><div>{values.map((value) => <article key={value.title}><h3>{value.title}</h3><p>{value.description}</p></article>)}</div></section>
-      <section className="detail-reasons"><div><p className="section-index"><span>05</span> WHY 212°F</p><h2>The right partner changes everything.</h2></div><div>{reasons.map((reason) => <article key={reason.title}><h3>{reason.title}</h3><p>{reason.description}</p></article>)}</div></section>
-      <section className="detail-audiences"><p className="section-index"><span>06</span> WHO WE SERVE</p><h2>People ready to build.</h2><div><article><h3>International manufacturers</h3><p>Entering or expanding across the Gulf Region and North Africa.</p></article><article><h3>New product owners</h3><p>Bringing a product to market with the right positioning and distribution.</p></article><article><h3>Entrepreneurs & innovators</h3><p>Developing an idea into a viable product and business.</p></article><article><h3>Distributors & investors</h3><p>Seeking premium authorized products and regional franchise opportunities.</p></article></div></section>
-      <Gallery images={aboutGallery} title="Our story in pictures." />
-    </>
-  );
+function ProductLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return <Link className="ep-text-link" href={href}>{children}<Eye size={19} strokeWidth={1.7} aria-hidden="true" /></Link>;
 }
 
 export function ProductsIndexPage() {
-  return (
-    <>
-      <DetailHero eyebrow="OUR PRODUCTS" title="Products for what comes next." intro="Explore five areas where international technology meets regional opportunity." image="/images/legacy/1Picture1.webp" alt="212°F regional market overview" />
-      <section className="detail-two-column"><div className="detail-side-label"><p className="section-index"><span>01</span> THE PLATFORM</p><h2>More than a list of products.</h2></div><div className="detail-prose"><p className="detail-lead">Each opportunity provides authorized access to a premium international brand, backed by 212°F’s franchise-holder and back-office support.</p><p>We build the network around each manufacturer: qualified distributors, developer relationships, technical training, marketing, commercial planning, and project development.</p></div></section>
-      <section className="detail-opportunities"><div className="detail-section-heading"><p className="section-index"><span>02</span> PRODUCTS</p><h2>Explore the range.</h2></div><div className="detail-opportunities-grid">{products.map((sector, index) => <Link href={`/products/${sector.slug}`} key={sector.slug} className="detail-opportunity-card"><div><Image src={sector.images[0].src} alt={sector.images[0].alt} fill sizes="(max-width: 700px) 100vw, 33vw" /></div><span>0{index + 1} / 0{products.length} · {sector.eyebrow}</span><h3>{sector.title}</h3><p>{sector.summary}</p></Link>)}</div></section>
-    </>
-  );
+  return <PageMotion className="ep-page ep-products">
+    <header className="ep-products-hero">
+      <div className="ep-products-hero-copy">
+        <PageLabel number="01 / 05">THE PRODUCT AREAS</PageLabel>
+        <h1>Five<br /><em>product</em><br />areas.</h1>
+        <p>Five areas of engineering, energy, construction, connected living, and marine design. Explore each one to see the applications and partnership model.</p>
+        <a className="ep-hero-anchor" href="#product-list">Explore the five areas</a>
+      </div>
+      <div className="ep-products-hero-strip" aria-hidden="true">
+        {productImages.map((src, index) => <div key={src} className="ep-hero-strip-image" style={{ animationDelay: `${index * 90}ms` }}><Image src={src} alt="" fill priority={index === 0} sizes="(max-width: 800px) 20vw, 11vw" /></div>)}
+      </div>
+    </header>
+    <section id="product-list" className="ep-product-index" aria-labelledby="ep-product-index-title">
+      <div className="ep-product-index-side">
+        <PageLabel number="01">THE RANGE</PageLabel><h2 id="ep-product-index-title">The range.</h2>
+        <p>Every product area has its own technical brief, market applications, and commercial route.</p>
+        <div className="ep-product-index-counter"><strong>05</strong><span>product areas</span></div>
+      </div>
+      <div className="ep-product-list">{products.map((product, index) => <article className="ep-product-row" key={product.slug} data-reveal>
+        <Link className="ep-product-row-image" href={`/products/${product.slug}`} aria-label={`View ${product.title}`}><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 800px) 100vw, 36vw" /><span>0{index + 1} / 0{products.length}</span></Link>
+        <div className="ep-product-row-copy"><p className="ep-product-category">{product.eyebrow}</p><h3>{product.title}</h3><p>{product.summary}</p><ProductLink href={`/products/${product.slug}`}>View product</ProductLink></div>
+      </article>)}</div>
+    </section>
+    <section className="ep-products-close" data-reveal><PageLabel number="212°F">THE REGIONAL PLATFORM</PageLabel><p>The product is the starting point. We help put the right distribution, technical support, and project relationships around it.</p><Link className="ep-plain-button" href="/contactus">Discuss a product area <MessageCircle size={18} aria-hidden="true" /></Link></section>
+  </PageMotion>;
+}
+
+export function ProductPage({ sector }: { sector: Sector }) {
+  const productIndex = products.findIndex((item) => item.slug === sector.slug);
+  const related = products.filter((item) => item.slug !== sector.slug);
+  const gallery = sector.images.slice(1).filter((image) => !image.src.includes("Gemini_Generated") && !/\/\d+(?:\.hv-1)?Picture\d+/.test(image.src)).slice(0, 4);
+  return <PageMotion className="ep-page ep-product-detail">
+    <header className="ep-detail-hero"><Image src={productImages[productIndex]} alt={sector.images[0].alt} fill priority sizes="100vw" /><div className="ep-detail-shade" /><div className="ep-detail-hero-top"><Link href="/products">All products</Link><span>0{productIndex + 1} / 0{products.length}</span></div><div className="ep-detail-hero-copy"><PageLabel number={`0${productIndex + 1}`}>{sector.eyebrow}</PageLabel><h1 className={sector.title.length > 30 ? "ep-long-title" : undefined}>{sector.title}</h1><p>{sector.summary}</p></div></header>
+    <section className="ep-detail-overview" data-reveal><div><PageLabel number="01">THE OPPORTUNITY</PageLabel><h2>What this area covers.</h2></div><div><p className="ep-detail-lead">{sector.detail}</p><dl><div><dt>Partnership model</dt><dd>{sector.model}</dd></div><div><dt>Markets & applications</dt><dd>{sector.markets}</dd></div></dl></div></section>
+    <section className="ep-detail-trends" data-reveal><div className="ep-detail-trends-heading"><PageLabel number="02">MARKET MOVEMENT</PageLabel><h2>Applications and trends.</h2></div><div className="ep-detail-trend-list">{sector.trends.map((trend, index) => <article key={trend.title}><span>0{index + 1}</span><h3>{trend.title}</h3><p>{trend.description}</p></article>)}</div></section>
+    {gallery.length > 0 && <section className="ep-detail-gallery" aria-label={`${sector.title} gallery`} data-reveal><div><PageLabel number="03">IN CONTEXT</PageLabel><h2>In pictures.</h2></div><div className="ep-detail-gallery-track">{gallery.map((image) => <figure key={image.src}><Image src={image.src} alt={image.alt} fill sizes="(max-width: 700px) 82vw, 36vw" /></figure>)}</div></section>}
+    <section className="ep-detail-brief" data-reveal><div><PageLabel number="04">START WITH A BRIEF</PageLabel><h2>Tell us the scope.</h2></div><div><p>{sector.brief}</p><Link className="ep-plain-button" href="/contactus">Start a conversation <MessageCircle size={18} aria-hidden="true" /></Link></div></section>
+    <section className="ep-detail-related"><PageLabel number="05">OTHER PRODUCT AREAS</PageLabel><div>{related.map((item) => <ProductLink key={item.slug} href={`/products/${item.slug}`}>{item.title}</ProductLink>)}</div></section>
+  </PageMotion>;
+}
+
+export function AboutPage() {
+  return <PageMotion className="ep-page ep-about">
+    <header className="ep-about-hero"><div className="ep-about-hero-copy"><PageLabel number="212°F">ABOUT US</PageLabel><h1>A partner for<br /><em>market entry.</em></h1><p>We work with manufacturers, product owners, entrepreneurs, and innovators to bring the right products and ideas into Gulf and North African markets.</p></div><figure className="ep-about-portrait"><Image src="/images/hero/founder-daughter.png" alt="212°F leadership working together" fill priority sizes="(max-width: 800px) 100vw, 48vw" /><figcaption>212°F Franchise Egypt · Cairo</figcaption></figure></header>
+    <section className="ep-about-threshold" data-reveal><PageLabel number="01">WHY 212°F</PageLabel><div className="ep-about-threshold-grid"><strong>211°</strong><p>At 211°F, water is hot. One degree later, it boils. That last degree is the work between a promising idea and a functioning market.</p><strong>212°</strong></div></section>
+    <section className="ep-about-work" aria-labelledby="ep-about-work-title"><div className="ep-about-work-heading" data-reveal><PageLabel number="02">WHAT WE DO</PageLabel><h2 id="ep-about-work-title">From first entry<br />to lasting presence.</h2><p>Our work connects the commercial plan with the people who make it possible.</p></div><div className="ep-about-services">{services.map((service, index) => <article key={service.title} data-reveal><span>0{index + 1}</span><div><h3>{service.title}</h3><p>{service.intro}</p><ul>{service.points.slice(0, 4).map((point) => <li key={point}>{point}</li>)}</ul></div></article>)}</div></section>
+    <section className="ep-about-purpose" data-reveal><div><PageLabel number="03">OUR PURPOSE</PageLabel><h2>What guides us.</h2></div><div><article><span>Mission</span><p>Build markets, develop brands, and turn ideas into commercial realities across the Gulf Region and North Africa.</p></article><article><span>Vision</span><p>Become the most trusted regional partner for people ready to build something that lasts.</p></article></div></section>
+    <section className="ep-about-principles" data-reveal><div className="ep-about-principles-intro"><PageLabel number="04">HOW WE WORK</PageLabel><h2>Clear commitments.</h2></div><div className="ep-about-principles-grid">{values.map((value, index) => <article key={value.title}><span>0{index + 1}</span><h3>{value.title}</h3><p>{value.description}</p></article>)}</div></section>
+    <section className="ep-about-evidence" data-reveal><PageLabel number="05">EXPERIENCE & METHOD</PageLabel><h2>Experience behind the work.</h2><div>{reasons.map((reason, index) => <article key={reason.title}><span>0{index + 1}</span><h3>{reason.title}</h3><p>{reason.description}</p></article>)}</div></section>
+    <section className="ep-about-next" data-reveal><p>If you have a product, a market, or an idea in mind, we can start with the brief.</p><Link className="ep-plain-button" href="/contactus">Start a conversation <MessageCircle size={18} aria-hidden="true" /></Link></section>
+  </PageMotion>;
 }
 
 export function ContactPage() {
-  return (
-    <>
-      <DetailHero eyebrow="CONTACT US" title="For sight. For the future." intro="Thank you for your interest. Tell us about the market, product, or idea you want to move forward." image="/images/legacy/6Picture6.webp" alt="212°F regional partnership visual" />
-      <section className="detail-contact"><div><p className="section-index"><span>212°F</span> FRANCHISE EGYPT LLC</p><h2>Start a conversation.</h2><p>24 Al Shaheed Mustafa Riyad St., Abbas Al Akkad, Nasr City, Cairo, Egypt</p><a href="mailto:info@212franchise.com">info@212franchise.com</a><a href="tel:+20222611018">+20 2 2261 1018</a><a href="tel:+201200925552">+20 120 092 5552</a><a href="https://wa.me/201200925552" target="_blank" rel="noopener noreferrer">WhatsApp us</a><a href="https://maps.google.com/?q=24+Al+Shaheed+Mustafa+Riyad+Nasr+City+Cairo+Egypt" target="_blank" rel="noopener noreferrer">View on Google Maps</a></div><ContactForm /></section>
-      <div className="detail-contact-image"><Image src="/images/legacy/image-from-rawpixel-id-12181112-png.webp" alt="Robot image from the original contact page" fill sizes="(max-width: 700px) 70vw, 30vw" /></div>
-    </>
-  );
+  return <PageMotion className="ep-page ep-contact">
+    <header className="ep-contact-hero"><PageLabel number="212°F">CONTACT US</PageLabel><div><h1>Let’s talk<br />about the <em>work.</em></h1><p>Tell us what you are building, the market you have in mind, and where you need support. We’ll take it from there.</p></div><span className="ep-contact-hero-index" aria-hidden="true">C / 01</span></header>
+    <section className="ep-contact-body" aria-labelledby="ep-contact-heading"><div className="ep-contact-channels" data-reveal><PageLabel number="01">DIRECT CONTACT</PageLabel><h2 id="ep-contact-heading">Reach the team.</h2><div className="ep-contact-channel-list"><a href="mailto:info@212franchise.com"><Mail size={21} aria-hidden="true" /><span><small>Email</small>info@212franchise.com</span></a><a href="tel:+20222611018"><Phone size={21} aria-hidden="true" /><span><small>Office</small>+20 2 2261 1018</span></a><a href="tel:+201200925552"><Phone size={21} aria-hidden="true" /><span><small>Mobile</small>+20 120 092 5552</span></a><a href="https://wa.me/201200925552" target="_blank" rel="noopener noreferrer"><MessageCircle size={21} aria-hidden="true" /><span><small>WhatsApp</small>Message the team</span></a></div><div className="ep-contact-address"><MapPin size={22} aria-hidden="true" /><div><small>Visit us in Cairo</small><p>24 Al Shaheed Mustafa Riyad St.<br />Abbas Al Akkad, Nasr City, Cairo, Egypt</p><a href="https://maps.google.com/?q=24+Al+Shaheed+Mustafa+Riyad+Nasr+City+Cairo+Egypt" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div></div></div><div className="ep-contact-form-panel" data-reveal><PageLabel number="02">SEND A BRIEF</PageLabel><h2>What are you working on?</h2><p>Share enough context for a useful first conversation.</p><ContactForm /></div></section>
+  </PageMotion>;
 }
-
