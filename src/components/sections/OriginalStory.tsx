@@ -40,7 +40,7 @@ export function OriginalStory() {
 
         <div className="archive-story-links">
           <Link href="/about-us">Read our full story</Link>
-          <Link href="/franchise-opportunities">Explore all five sectors</Link>
+          <Link href="/products">Explore all five products</Link>
         </div>
       </div>
     </section>

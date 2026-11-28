@@ -6,10 +6,9 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
-  { href: "/about-us", label: "About" },
-  { href: "/#opportunities", label: "What we build" },
-  { href: "/#sectors", label: "Sectors" },
-  { href: "/#process", label: "How we work" },
+  { href: "/", label: "Home" },
+  { href: "/about-us", label: "About Us" },
+  { href: "/products", label: "Products" },
 ];
 
 export function Navbar() {
@@ -60,7 +59,7 @@ export function Navbar() {
       </nav>
 
       <Link className="nav-cta" href="/contactus">
-        Start a conversation <ArrowUpRight size={16} strokeWidth={1.8} />
+        Contact Us <ArrowUpRight size={16} strokeWidth={1.8} />
       </Link>
 
       <button
@@ -83,7 +82,7 @@ export function Navbar() {
               <span>0{index + 1}</span>{link.label}
             </Link>
           ))}
-          <Link href="/contactus" onClick={() => setOpen(false)}><span aria-hidden="true">↗</span>Start a conversation</Link>
+          <Link href="/contactus" onClick={() => setOpen(false)}><span aria-hidden="true">↗</span>Contact Us</Link>
         </nav>
       </div>
     </header>

@@ -42,8 +42,9 @@ export function ContactFooter({ showCta = true }: { showCta?: boolean }) {
           <a href="https://wa.me/201200925552" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </div>
         <nav className="footer-links" aria-label="Additional pages">
+          <Link href="/">Home</Link>
           <Link href="/about-us">About us</Link>
-          <Link href="/franchise-opportunities">Franchise opportunities</Link>
+          <Link href="/products">Products</Link>
           <Link href="/contactus">Contact us</Link>
         </nav>
         <div className="footer-bottom">
