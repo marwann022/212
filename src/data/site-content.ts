@@ -58,21 +58,6 @@ export const reasons = [
   { title: "An active project pipeline", description: "Business development creates project enquiries, distributor meetings, and commercial opportunities for partners." },
 ];
 
-export const testimonials = [
-  {
-    title: "A Game-Changer for Aspiring Entrepreneurs",
-    quote: "212franchise made my journey into entrepreneurship seamless! The website is packed with detailed information about countless franchise opportunities across industries. I loved how easy it was to compare options, read success stories, and even get advice from experts. Thanks to them, I’m now the proud owner of a thriving franchise. Highly recommend this platform to anyone looking to start their own business!",
-  },
-  {
-    title: "Excellent Resource for Franchising Opportunities",
-    quote: "I came across 212franchise while researching franchise opportunities, and it’s been a fantastic resource. The platform is user-friendly, with well-categorized listings and in-depth details about each brand. The team’s support is incredible—they even guided me through the initial discussions with the franchisor. If you’re serious about franchising, this is the website you need!",
-  },
-  {
-    title: "Comprehensive and Informative Platform",
-    quote: "212Franchise is a one-stop solution for anyone exploring the franchise world. From helping me understand the franchise model to connecting me with the right opportunities, the platform has been invaluable. I only wish some listings included more transparent investment details upfront. Other than that, it’s an excellent tool for budding entrepreneurs.",
-  },
-];
-
 export type Sector = {
   slug: string;
   title: string;
@@ -222,13 +207,4 @@ export const aboutGallery = [
   { src: legacy("eadce47b-eb6b-4f90-8a22-956f73053a7e"), alt: "Business team reviewing a strategy" },
   { src: legacy("Gemini_Generated_Image_322f83322f83322f-rr5ztrgzhu4aiaxijytbry5goqhfha9w2rjjps9zxc"), alt: "Partners signing an agreement" },
   { src: legacy("Gemini_Generated_Image_ahc69iahc69iahc6"), alt: "212°F mission and vision artwork" },
-];
-
-export const homeGallery = [
-  { src: legacy("Franchise-Business-men"), alt: "Business leader image from the original 212°F site" },
-  { src: legacy("Franchise-Business-people"), alt: "Business team image from the original 212°F site" },
-  { src: legacy("1Picture1"), alt: "212°F regional market overview" },
-  { src: legacy("2Picture2"), alt: "212°F regional partnership visual" },
-  { src: legacy("11.hv-1"), alt: "212°F market sectors overview" },
-  { src: legacy("image-from-rawpixel-id-12181112-png"), alt: "Service robot from the original contact page" },
 ];
