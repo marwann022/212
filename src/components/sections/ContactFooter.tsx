@@ -15,7 +15,7 @@ export function ContactFooter({ showCta = true }: { showCta?: boolean }) {
         />
         <div className="contact-overlay" aria-hidden="true" />
         <div className="contact-content">
-          <p className="section-index"><span>06</span> START A CONVERSATION</p>
+          <p className="section-index"><span>212°F</span> START A CONVERSATION</p>
           <h2 id="contact-title">Your next market<br />starts with one<br /><em>conversation.</em></h2>
           <p>Tell us what you are building, where you want to go, and what stands between the two.</p>
           <Link href="/contactus">

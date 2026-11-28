@@ -83,6 +83,32 @@ main { padding-top: var(--nav-height); }
 .temperature-rail b { background: var(--red); bottom: 0; height: 48%; left: 0; position: absolute; width: 100%; }
 .scroll-cue { align-items: center; bottom: 24px; display: flex; font-size: 10px; font-weight: 700; gap: 12px; left: min(4.2vw, 72px); letter-spacing: .13em; position: absolute; text-transform: uppercase; }
 
+.about-preview { background: #e9e4dc; border-top: 1px solid var(--hairline); display: grid; gap: clamp(35px, 7vw, 130px); grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); padding: clamp(85px, 10vw, 170px) min(6vw, 100px); }
+.about-preview .section-index { margin: 0 0 clamp(45px, 7vw, 110px); }
+.about-preview h2 { font-size: clamp(55px, 6.7vw, 112px); font-weight: 600; letter-spacing: -.075em; line-height: .92; margin: 0; text-transform: uppercase; }
+.about-preview h2 em { color: var(--red); font-style: normal; }
+.about-preview-body { align-self: end; }
+.about-preview-body > p { color: #4b5057; font-size: clamp(20px, 1.7vw, 28px); line-height: 1.5; margin: 0 0 45px; max-width: 36ch; }
+.about-preview-points { border-top: 1px solid var(--hairline); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.about-preview-points span { border-bottom: 1px solid var(--hairline); font-size: clamp(14px, 1.2vw, 19px); font-weight: 700; padding: 18px 0; text-transform: uppercase; }
+.about-preview-link { align-items: center; display: inline-flex; font-size: 14px; font-weight: 700; gap: 24px; margin-top: 36px; min-height: 44px; }
+.about-preview-link svg { color: var(--red); transition: transform .25s ease; }
+.about-preview-link:hover svg { transform: translate(4px, -4px); }
+
+@media (max-width: 800px) {
+  .about-preview { gap: 45px; grid-template-columns: 1fr; padding: 85px 6vw 95px; }
+  .about-preview .section-index { margin-bottom: 42px; }
+  .about-preview h2 { font-size: clamp(48px, 9vw, 80px); }
+  .about-preview-body > p { max-width: 45ch; }
+}
+
+@media (max-width: 500px) {
+  .about-preview { gap: 38px; padding: 70px 20px 80px; }
+  .about-preview h2 { font-size: clamp(42px, 11vw, 62px); }
+  .about-preview-body > p { font-size: 19px; margin-bottom: 33px; }
+  .about-preview-points span { font-size: 12px; }
+}
+
 .section-index { align-items: center; display: flex; font-size: 10px; font-weight: 800; gap: 14px; letter-spacing: .24em; margin: 0; }
 .section-index span { color: var(--red); letter-spacing: .08em; }
 
