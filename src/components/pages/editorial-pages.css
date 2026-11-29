@@ -29,6 +29,7 @@
 .ep-detail-hero .ep-label { color:rgba(255,255,255,.72); }
 .ep-detail-hero h1 { font-size:clamp(60px,9vw,155px); line-height:.85; margin:29px 0 32px; max-width:1250px; }
 .ep-detail-hero-copy > p:last-child { color:rgba(255,255,255,.82); font-size:clamp(17px,1.7vw,25px); line-height:1.5; max-width:720px; }
+.ep-detail-hero-copy { animation-duration:.5s; }
 .ep-detail-overview,.ep-detail-brief { display:grid; gap:8vw; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); padding:clamp(80px,9vw,145px) clamp(24px,6vw,100px); }
 .ep-detail-overview h2,.ep-detail-trends h2,.ep-detail-gallery h2,.ep-detail-brief h2 { font-size:clamp(44px,5.1vw,84px); line-height:.96; margin-top:35px; }
 .ep-detail-lead { font-size:clamp(22px,2.2vw,34px); letter-spacing:-.035em; line-height:1.45; }

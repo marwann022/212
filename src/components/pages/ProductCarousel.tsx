@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { ViewTransition, useEffect, useRef, useState } from "react";
 import { products } from "@/data/products";
@@ -21,21 +22,24 @@ function positionFor(index: number, active: number) {
 }
 
 export function ProductCarousel() {
-  const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState<"forward" | "backward" | null>(null);
+  const [cursor, setCursor] = useState(0);
+  const active = ((cursor % products.length) + products.length) % products.length;
+  const router = useRouter();
   const touchStart = useRef<number | null>(null);
   const ignoreNextClick = useRef(false);
   const clickGuardTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingMove = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (pendingMove.current) clearTimeout(pendingMove.current);
-    if (clickGuardTimer.current) clearTimeout(clickGuardTimer.current);
-  }, []);
+  useEffect(() => {
+    products.forEach((product) => router.prefetch(`/products/${product.slug}`));
+    return () => {
+      if (pendingMove.current) clearTimeout(pendingMove.current);
+      if (clickGuardTimer.current) clearTimeout(clickGuardTimer.current);
+    };
+  }, [router]);
   const move = (step: number) => {
     if (pendingMove.current) clearTimeout(pendingMove.current);
     pendingMove.current = null;
-    setDirection(step > 0 ? "forward" : "backward");
-    setActive((current) => (current + step + products.length) % products.length);
+    setCursor((current) => current + step);
   };
   const select = (index: number) => {
     const offset = positionFor(index, active);
@@ -44,8 +48,7 @@ export function ProductCarousel() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       if (pendingMove.current) clearTimeout(pendingMove.current);
       pendingMove.current = null;
-      setDirection(null);
-      setActive(index);
+      setCursor((current) => current + offset);
       return;
     }
     if (Math.abs(offset) === 1) {
@@ -56,7 +59,21 @@ export function ProductCarousel() {
     pendingMove.current = setTimeout(() => { pendingMove.current = null; move(step); }, 780);
   };
 
-  return <section className={`ep-carousel${direction ? ` is-moving-${direction}` : ""}`} aria-labelledby="ep-carousel-title" aria-roledescription="carousel">
+  return <section className="ep-carousel" aria-labelledby="ep-carousel-title" aria-roledescription="carousel">
+    <div className="ep-carousel-backdrop" aria-hidden="true">
+      {products.map((product, index) => <div className={`ep-carousel-backdrop-photo${index === active ? " is-active" : ""}`} key={product.slug}><Image src={productImages[index]} alt="" fill sizes="100vw" /></div>)}
+    </div>
+    <div className="ep-carousel-drawing" aria-hidden="true">
+      <span className="ep-carousel-degree">212°</span>
+      <svg viewBox="0 0 1600 820" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <circle cx="800" cy="500" r="290" />
+        <circle cx="800" cy="500" r="425" />
+        <circle cx="800" cy="500" r="565" />
+        <path className="ep-carousel-drawing-accent" d="M-70 675 C 225 505 455 765 790 560 S 1260 365 1670 540" />
+        <path d="M-70 700 C 225 530 455 790 790 585 S 1260 390 1670 565" />
+      </svg>
+      <span className="ep-carousel-coordinate">30.0444° N &nbsp; / &nbsp; 31.2357° E</span>
+    </div>
     <div className="ep-carousel-heading">
       <p className="ep-label"><span>01 / 05</span>THE PRODUCT AREAS</p>
       <h1 id="ep-carousel-title">The <em>range.</em></h1>
@@ -74,12 +91,18 @@ export function ProductCarousel() {
         move(distance < 0 ? 1 : -1);
       }
     }}>
-      {products.map((product, index) => {
-        const position = positionFor(index, active);
+      {Array.from({ length: 7 }, (_, offset) => cursor + offset - 3).map((virtualIndex) => {
+        const position = virtualIndex - cursor;
+        const index = ((virtualIndex % products.length) + products.length) % products.length;
+        const product = products[index];
         const isActive = position === 0;
-        const content = <>
-          <ViewTransition name={`product-photo-${product.slug}`} share="product-morph" default="none">
-            <div className="ep-carousel-image"><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 600px) 82vw, 38vw" priority={index === 0} /></div>
+        return <div className={`ep-carousel-card ep-carousel-slot-${position < 0 ? `m${-position}` : `p${position}`} ${isActive ? "is-active" : ""}`} key={virtualIndex} aria-hidden={Math.abs(position) > 1}>
+          <Link href={`/products/${product.slug}`} prefetch className="ep-carousel-card-hit" tabIndex={Math.abs(position) > 1 ? -1 : 0} aria-label={isActive ? `View ${product.title} product page` : `Show ${product.title}`} onClick={(event) => {
+            if (ignoreNextClick.current) { event.preventDefault(); return; }
+            if (!isActive) { event.preventDefault(); select(index); }
+          }}>
+          <ViewTransition name={isActive ? `product-photo-${product.slug}` : `carousel-photo-${virtualIndex < 0 ? `m${-virtualIndex}` : `p${virtualIndex}`}`} share="product-morph" default="none">
+            <div className="ep-carousel-image"><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 600px) 82vw, 38vw" priority={virtualIndex === 0} /></div>
           </ViewTransition>
           <span className="ep-carousel-shade" aria-hidden="true" />
           <span className="ep-carousel-card-content">
@@ -88,9 +111,7 @@ export function ProductCarousel() {
             <span className="ep-carousel-card-summary" aria-hidden={!isActive}>{product.summary}</span>
             <span className="ep-carousel-card-action" aria-hidden={!isActive}>View product <Eye size={18} strokeWidth={1.8} aria-hidden="true" /></span>
           </span>
-        </>;
-        return <div className={`ep-carousel-card ep-carousel-slot-${position < 0 ? `m${-position}` : `p${position}`} ${isActive ? "is-active" : ""}`} key={product.slug} aria-hidden={Math.abs(position) === 2}>
-          {isActive ? <Link href={`/products/${product.slug}`} className="ep-carousel-card-hit" aria-label={`View ${product.title} product page`} onClick={(event) => { if (ignoreNextClick.current) event.preventDefault(); }}>{content}</Link> : <button type="button" className="ep-carousel-card-hit" onClick={() => { if (!ignoreNextClick.current) select(index); }} tabIndex={Math.abs(position) === 2 ? -1 : 0} aria-label={`Show ${product.title}`}>{content}</button>}
+          </Link>
         </div>;
       })}
     </div>
