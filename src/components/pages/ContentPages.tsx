@@ -5,6 +5,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { products } from "@/data/products";
 import { reasons, services, values, type Sector } from "@/data/site-content";
 import { PageMotion } from "./PageMotion";
+import { ProductGallery } from "./ProductGallery";
 import "./editorial-pages.css";
 
 const productImages = [
@@ -59,12 +60,11 @@ export function ProductsIndexPage() {
 export function ProductPage({ sector }: { sector: Sector }) {
   const productIndex = products.findIndex((item) => item.slug === sector.slug);
   const related = products.filter((item) => item.slug !== sector.slug);
-  const gallery = sector.images.slice(1).filter((image) => !image.src.includes("Gemini_Generated") && !/\/\d+(?:\.hv-1)?Picture\d+/.test(image.src)).slice(0, 4);
   return <PageMotion className="ep-page ep-product-detail">
     <header className="ep-detail-hero"><Image src={productImages[productIndex]} alt={sector.images[0].alt} fill priority sizes="100vw" /><div className="ep-detail-shade" /><div className="ep-detail-hero-top"><Link href="/products">All products</Link><span>0{productIndex + 1} / 0{products.length}</span></div><div className="ep-detail-hero-copy"><PageLabel number={`0${productIndex + 1}`}>{sector.eyebrow}</PageLabel><h1 className={sector.title.length > 30 ? "ep-long-title" : undefined}>{sector.title}</h1><p>{sector.summary}</p></div></header>
     <section className="ep-detail-overview" data-reveal><div><PageLabel number="01">THE OPPORTUNITY</PageLabel><h2>What this area covers.</h2></div><div><p className="ep-detail-lead">{sector.detail}</p><dl><div><dt>Partnership model</dt><dd>{sector.model}</dd></div><div><dt>Markets & applications</dt><dd>{sector.markets}</dd></div></dl></div></section>
     <section className="ep-detail-trends" data-reveal><div className="ep-detail-trends-heading"><PageLabel number="02">MARKET MOVEMENT</PageLabel><h2>Applications and trends.</h2></div><div className="ep-detail-trend-list">{sector.trends.map((trend, index) => <article key={trend.title}><span>0{index + 1}</span><h3>{trend.title}</h3><p>{trend.description}</p></article>)}</div></section>
-    {gallery.length > 0 && <section className="ep-detail-gallery" aria-label={`${sector.title} gallery`} data-reveal><div><PageLabel number="03">IN CONTEXT</PageLabel><h2>In pictures.</h2></div><div className="ep-detail-gallery-track">{gallery.map((image) => <figure key={image.src}><Image src={image.src} alt={image.alt} fill sizes="(max-width: 700px) 82vw, 36vw" /></figure>)}</div></section>}
+    <ProductGallery title={sector.title} images={sector.images} />
     <section className="ep-detail-brief" data-reveal><div><PageLabel number="04">START WITH A BRIEF</PageLabel><h2>Tell us the scope.</h2></div><div><p>{sector.brief}</p><Link className="ep-plain-button" href="/contactus">Start a conversation <MessageCircle size={18} aria-hidden="true" /></Link></div></section>
     <section className="ep-detail-related"><PageLabel number="05">OTHER PRODUCT AREAS</PageLabel><div>{related.map((item) => <ProductLink key={item.slug} href={`/products/${item.slug}`}>{item.title}</ProductLink>)}</div></section>
   </PageMotion>;

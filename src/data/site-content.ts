@@ -1,4 +1,5 @@
 const legacy = (filename: string) => `/images/legacy/${filename}.webp`;
+const series = (prefix: string, descriptions: string[]) => descriptions.map((alt, index) => ({ src: legacy(`${prefix}.${index + 1}`), alt }));
 
 export const originalSite = "https://212franchise.com";
 
@@ -94,7 +95,17 @@ export const sectors: Sector[] = [
       { src: legacy("pexels-photo-26804169-scaled"), alt: "Four-legged robot in a public setting" },
       { src: legacy("pexels-photo-27915621-scaled"), alt: "Service robot interacting with a person" },
       { src: legacy("pexels-photo-8294565-scaled"), alt: "Humanoid robot on display" },
+      { src: legacy("pexels-photo-36522032-scaled"), alt: "Robotic arm at a technology exhibition" },
       { src: legacy("8Picture8"), alt: "Original 212°F automation and robotics sector artwork" },
+      { src: legacy("Robotics"), alt: "Autonomous delivery robots outside a building" },
+      ...series("Robo", [
+        "Autonomous service robots in an exhibition hall",
+        "Robot with a connected industrial interface",
+        "Technician operating an industrial robot",
+        "Engineer working with a robotic production system",
+        "Diagram of a robotic production line",
+        "Robotic process automation diagram",
+      ]),
     ],
   },
   {
@@ -120,6 +131,16 @@ export const sectors: Sector[] = [
       { src: legacy("10Picture10"), alt: "Smart city and energy infrastructure artwork" },
       { src: legacy("11Picture11"), alt: "Original 212°F solar energy sector artwork" },
       { src: legacy("Gemini_Generated_Image_5c3h485c3h485c3h-rr66a62dxxlun8igndg0f385c19p0cr8dj5918qas0"), alt: "Solar-energy concept artwork" },
+      { src: legacy("Solar"), alt: "Large solar panel installation" },
+      { src: legacy("Gemini_Generated_Image_9nvatw9nvatw9nva"), alt: "Solar farm and power distribution concept illustration" },
+      ...series("Solar", [
+        "Solar power inverter",
+        "Diagram showing power from rooftop solar panels",
+        "House supplied by rooftop solar panels",
+        "Solar cell operating principles diagram",
+        "Diagram showing how solar power reaches home devices",
+        "Solar cell construction diagram",
+      ]),
     ],
   },
   {
@@ -144,7 +165,18 @@ export const sectors: Sector[] = [
       { src: legacy("Gemini_Generated_Image_3vbqkw3vbqkw3vbq-1"), alt: "Modern prefabricated home" },
       { src: legacy("Gemini_Generated_Image_rcpbqprcpbqprcpb"), alt: "Modular construction project" },
       { src: legacy("12Picture12"), alt: "Original 212°F prefabricated steel sector artwork" },
+      { src: legacy("13Picture13"), alt: "Modular cabin surrounded by trees" },
       { src: legacy("Gemini_Generated_Image_v20tzdv20tzdv20t"), alt: "Prefabricated steel applications infographic" },
+      { src: legacy("Pre-fabricated-villa"), alt: "Prefabricated villa beside a waterfront" },
+      ...series("Villa", [
+        "Finished modular villa",
+        "Layered construction of a prefabricated villa",
+        "Modern prefabricated house at dusk",
+        "Diagram of steel material advantages",
+        "Steel frame model for a prefabricated building",
+        "Prefabricated material selection illustration",
+        "Steel structure layout for a large building",
+      ]),
     ],
   },
   {
@@ -168,8 +200,14 @@ export const sectors: Sector[] = [
       { src: legacy("istockphoto-1310118255-612x612-1"), alt: "Smart home kitchen interface" },
       { src: legacy("istockphoto-1312912134-612x612-1"), alt: "Connected smart house visualization" },
       { src: legacy("istockphoto-2224116080-612x612-1"), alt: "Wall mounted home control device" },
+      { src: legacy("istockphoto-2233360710-612x612-1"), alt: "Smart home control on a mobile device" },
       { src: legacy("14Picture14"), alt: "Original 212°F smart home sector artwork" },
       { src: legacy("Gemini_Generated_Image_2nxvdo2nxvdo2nxv"), alt: "Smart home applications infographic" },
+      { src: legacy("Gemini_Generated_Image_42vr0i42vr0i42vr"), alt: "Connected home control wall concept" },
+      { src: legacy("Gemini_Generated_Image_7394al7394al7394"), alt: "Smart home and building automation concept" },
+      { src: legacy("Gemini_Generated_Image_fipp7kfipp7kfipp"), alt: "Connected living room concept" },
+      { src: legacy("Gemini_Generated_Image_h0wdgdh0wdgdh0wd"), alt: "Connected villa concept" },
+      { src: legacy("Gemini_Generated_Image_muk9ntmuk9ntmuk9"), alt: "Smart home interior concept" },
     ],
   },
   {
@@ -190,10 +228,22 @@ export const sectors: Sector[] = [
     images: [
       { src: legacy("pexels-photo-27951598-scaled"), alt: "Marine vessel moored at a waterfront" },
       { src: legacy("Yacht.5"), alt: "Yacht interior" },
+      { src: legacy("istockphoto-184981615-612x612-1"), alt: "Marine vessels being built in a workshop" },
       { src: legacy("Gemini_Generated_Image_1ce8bh1ce8bh1ce8"), alt: "Yacht on the water" },
       { src: legacy("Gemini_Generated_Image_cyk33pcyk33pcyk3"), alt: "Marine structure fabrication workshop" },
       { src: legacy("15Picture15"), alt: "Original 212°F floating houses sector artwork" },
       { src: legacy("Gemini_Generated_Image_xcazrmxcazrmxcaz"), alt: "Floating communities concept infographic" },
+      { src: legacy("Yacht"), alt: "Yachts moored beside a waterfront" },
+      { src: legacy("Gemini_Generated_Image_bwit2sbwit2sbwit"), alt: "Floating waterfront home concept" },
+      ...series("Yacht", [
+        "Marine vessel viewed from above",
+        "Yacht layout and deck plans",
+        "Marine vessel technical drawings",
+        "Yacht technical specifications and layout",
+        "Yacht deck and waterfront interior",
+        "Interior of a modern yacht cabin",
+        "Marine hospitality space with waterfront views",
+      ]).filter((image) => !image.src.endsWith("Yacht.5.webp")),
     ],
   },
 ];
