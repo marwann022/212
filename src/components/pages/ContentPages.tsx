@@ -92,7 +92,30 @@ export function AboutPage() {
 
 export function ContactPage() {
   return <PageMotion className="ep-page ep-contact">
-    <header className="ep-contact-hero"><PageLabel number="212°F">CONTACT US</PageLabel><div><h1>Let’s talk<br />about the <em>work.</em></h1><p>Tell us what you are building, the market you have in mind, and where you need support. We’ll take it from there.</p></div><span className="ep-contact-hero-index" aria-hidden="true">C / 01</span></header>
-    <section className="ep-contact-body" aria-labelledby="ep-contact-heading"><div className="ep-contact-channels" data-reveal><PageLabel number="01">DIRECT CONTACT</PageLabel><h2 id="ep-contact-heading">Reach the team.</h2><div className="ep-contact-channel-list"><a href="mailto:info@212franchise.com"><Mail size={21} aria-hidden="true" /><span><small>Email</small>info@212franchise.com</span></a><a href="tel:+20222611018"><Phone size={21} aria-hidden="true" /><span><small>Office</small>+20 2 2261 1018</span></a><a href="tel:+201200925552"><Phone size={21} aria-hidden="true" /><span><small>Mobile</small>+20 120 092 5552</span></a><a href="https://wa.me/201200925552" target="_blank" rel="noopener noreferrer"><MessageCircle size={21} aria-hidden="true" /><span><small>WhatsApp</small>Message the team</span></a></div><div className="ep-contact-address"><MapPin size={22} aria-hidden="true" /><div><small>Visit us in Cairo</small><p>24 Al Shaheed Mustafa Riyad St.<br />Abbas Al Akkad, Nasr City, Cairo, Egypt</p><a href="https://maps.google.com/?q=24+Al+Shaheed+Mustafa+Riyad+Nasr+City+Cairo+Egypt" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div></div></div><div className="ep-contact-form-panel" data-reveal><PageLabel number="02">SEND A BRIEF</PageLabel><h2>What are you working on?</h2><p>Share enough context for a useful first conversation.</p><ContactForm /></div></section>
+    <header className="ep-contact-hero">
+      <Image src="/images/hero/founder-daughter.png" alt="212°F team members working together in Cairo" fill priority sizes="100vw" />
+      <div className="ep-contact-hero-shade" />
+      <div className="ep-contact-hero-inner"><PageLabel number="212°F">CONTACT US</PageLabel><h1>Let’s start a<br /><em>conversation.</em></h1><p>Tell us what you are building and where you want to take it. We’ll help find the next step.</p></div>
+      <span className="ep-contact-hero-index">CAIRO · GULF REGION · NORTH AFRICA</span>
+    </header>
+    <section className="ep-contact-body" aria-labelledby="ep-contact-heading">
+      <div className="ep-contact-card">
+        <div className="ep-contact-channels" data-reveal>
+          <PageLabel number="01">DIRECT CONTACT</PageLabel><h2 id="ep-contact-heading">Get in touch.</h2>
+          <p className="ep-contact-panel-intro">Reach us directly or send a brief using the form.</p>
+          <div className="ep-contact-channel-list">
+            <div className="ep-contact-channel"><span className="ep-contact-channel-icon"><MapPin size={23} aria-hidden="true" /></span><div><strong>Head office</strong><address>24 Al Shaheed Mustafa Riyad St.<br />Abbas Al Akkad, Nasr City, Cairo, Egypt</address></div></div>
+            <a className="ep-contact-channel" href="mailto:info@212franchise.com"><span className="ep-contact-channel-icon"><Mail size={23} aria-hidden="true" /></span><span><strong>Email us</strong><span>info@212franchise.com</span></span></a>
+            <a className="ep-contact-channel" href="tel:+20222611018"><span className="ep-contact-channel-icon"><Phone size={23} aria-hidden="true" /></span><span><strong>Call the office</strong><span>+20 2 2261 1018</span></span></a>
+            <a className="ep-contact-channel" href="https://wa.me/201200925552" target="_blank" rel="noopener noreferrer"><span className="ep-contact-channel-icon"><MessageCircle size={23} aria-hidden="true" /></span><span><strong>WhatsApp</strong><span>+20 120 092 5552</span></span></a>
+          </div>
+        </div>
+        <div className="ep-contact-form-panel" data-reveal><PageLabel number="02">SEND A BRIEF</PageLabel><h2>Send a brief.</h2><p>Your name, contact number, company, and a short description are enough to start.</p><ContactForm /></div>
+      </div>
+    </section>
+    <section className="ep-contact-location" aria-labelledby="ep-contact-location-heading">
+      <div className="ep-contact-location-heading" data-reveal><div><PageLabel number="03">FIND US</PageLabel><h2 id="ep-contact-location-heading">Our Cairo office.</h2></div><p>Nasr City, Cairo, Egypt<br /><a href="https://maps.google.com/?q=24+Al+Shaheed+Mustafa+Riyad+Nasr+City+Cairo+Egypt" target="_blank" rel="noopener noreferrer">Open directions in Google Maps</a></p></div>
+      <div className="ep-contact-map"><iframe title="Map of the 212°F office in Nasr City, Cairo" src="https://www.google.com/maps?q=24%20Al%20Shaheed%20Mustafa%20Riyad%20St%20Nasr%20City%20Cairo%20Egypt&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div>
+    </section>
   </PageMotion>;
 }
