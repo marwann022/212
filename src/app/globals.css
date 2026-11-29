@@ -241,7 +241,7 @@ main { padding-top: var(--nav-height); }
 .contact-cta .detail-contact-form { gap: 19px 18px; max-width: 650px; }
 .contact-cta .detail-contact-form label { color: rgba(255,255,255,.82); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
 .contact-cta .detail-contact-form input, .contact-cta .detail-contact-form textarea { background: rgba(255,255,255,.035); border-color: rgba(255,255,255,.38); color: white; font-size: 16px; min-height: 51px; padding: 13px 15px; text-transform: none; transition: background .2s ease, border-color .2s ease; }
-.contact-cta .detail-contact-form textarea { min-height: 105px; }
+.contact-cta .detail-contact-form textarea { height: 105px; min-height: 105px; }
 .contact-cta .detail-contact-form input:focus, .contact-cta .detail-contact-form textarea:focus { background: rgba(255,255,255,.08); border-color: white; outline: 1px solid white; }
 .contact-cta .detail-contact-form button { align-items: center; display: inline-flex; gap: 14px; justify-content: space-between; min-width: 185px; transition: background .2s ease, transform .2s ease; }
 .contact-cta .detail-contact-form button:hover:not(:disabled) { background: #aa1d22; transform: translateY(-2px); }
@@ -344,7 +344,8 @@ main { padding-top: var(--nav-height); }
 .detail-contact-form { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
 .detail-contact-form label { color: var(--navy); display: flex; flex-direction: column; font-size: 13px; font-weight: 700; gap: 8px; letter-spacing: .04em; }
 .detail-contact-form label:nth-child(3), .detail-contact-form label:nth-child(4) { grid-column: 1 / -1; }
-.detail-contact-form input, .detail-contact-form textarea { background: transparent; border: 1px solid var(--hairline); border-radius: 0; color: var(--navy); font: inherit; font-size: 17px; min-height: 54px; padding: 14px 16px; resize: vertical; width: 100%; }
+.detail-contact-form input, .detail-contact-form textarea { background: transparent; border: 1px solid var(--hairline); border-radius: 0; color: var(--navy); font: inherit; font-size: 17px; min-height: 54px; padding: 14px 16px; width: 100%; }
+.detail-contact-form textarea { height: 135px; overflow-y: auto; resize: none; }
 .detail-contact-form input:focus, .detail-contact-form textarea:focus { border-color: var(--navy); outline: 1px solid var(--navy); }
 .detail-contact-form button { background: var(--red); border: 0; color: white; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; min-height: 54px; padding: 14px 20px; }
 .detail-contact-form button { align-items: center; display: inline-flex; gap: 12px; justify-content: space-between; }

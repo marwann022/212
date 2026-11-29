@@ -196,7 +196,7 @@
 .ep-contact-form-panel .detail-contact-form label { font-size:11px; gap:9px; letter-spacing:.11em; text-transform:uppercase; }
 .ep-contact-form-panel .detail-contact-form label:nth-child(3),.ep-contact-form-panel .detail-contact-form label:nth-child(4) { grid-column:1 / -1; }
 .ep-contact-form-panel .detail-contact-form input,.ep-contact-form-panel .detail-contact-form textarea { background:#f3f1ed; border:1px solid transparent; font-size:16px; letter-spacing:normal; min-height:55px; text-transform:none; transition:background .25s ease,border-color .25s ease; }
-.ep-contact-form-panel .detail-contact-form textarea { min-height:135px; }
+.ep-contact-form-panel .detail-contact-form textarea { height:135px; min-height:135px; }
 .ep-contact-form-panel .detail-contact-form input:focus,.ep-contact-form-panel .detail-contact-form textarea:focus { background:white; border-color:var(--ep-blue); }
 .ep-contact-form-panel .detail-contact-form button { align-self:start; grid-column:1 / -1; justify-content:center; min-height:58px; transition:background .25s ease,transform .25s ease; }
 .ep-contact-form-panel .detail-contact-form button:hover:not(:disabled) { background:#aa1d22; transform:translateY(-2px); }
