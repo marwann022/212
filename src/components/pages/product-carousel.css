@@ -1,0 +1,60 @@
+.ep-carousel { background:#f4f1eb; color:#172b49; min-height:calc(100svh - var(--nav-height)); overflow:hidden; padding:clamp(32px,3.5vw,60px) 0 54px; position:relative; }
+.ep-carousel::before { background:repeating-linear-gradient(90deg,transparent 0,transparent 119px,rgba(37,60,95,.045) 120px); content:""; inset:0; pointer-events:none; position:absolute; }
+.ep-carousel-heading { margin:auto; max-width:840px; padding:0 24px; position:relative; text-align:center; z-index:2; }
+.ep-carousel-heading .ep-label { justify-content:center; }
+.ep-carousel-heading h1 { font-size:clamp(52px,6.8vw,104px); line-height:.94; margin:16px 0 10px; }
+.ep-carousel-heading > p:last-child { color:#59616a; font-size:clamp(15px,1.3vw,18px); line-height:1.55; margin:auto; max-width:700px; }
+.ep-carousel-stage { height:clamp(390px,32vw,480px); margin:10px 0 0; overflow:hidden; position:relative; touch-action:pan-y; }
+.ep-carousel-card { height:clamp(340px,28vw,430px); left:50%; position:absolute; top:51%; transform:translate(-50%,-50%); transition:transform .62s cubic-bezier(.2,.75,.2,1),opacity .5s ease,filter .5s ease; width:clamp(275px,30vw,405px); will-change:transform; }
+.ep-carousel-card-hit { appearance:none; background:#1c314c; border:0; box-shadow:0 22px 45px rgba(17,36,59,.19); color:white; cursor:pointer; display:block; height:100%; isolation:isolate; overflow:hidden; padding:0; position:relative; text-align:left; width:100%; }
+.ep-carousel-card-hit:focus-visible { outline:3px solid #c6282f; outline-offset:5px; }
+.ep-carousel-image { inset:0; overflow:hidden; position:absolute; }
+.ep-carousel-image img { object-fit:cover; transition:transform .8s cubic-bezier(.2,.75,.2,1); }
+.ep-carousel-card-hit:hover .ep-carousel-image img { transform:scale(1.045); }
+.ep-carousel-shade { background:linear-gradient(0deg,rgba(8,22,39,.98),rgba(8,22,39,.66) 35%,rgba(8,22,39,.05) 79%); inset:0; position:absolute; }
+.ep-carousel-card-content { bottom:0; display:flex; flex-direction:column; left:0; padding:clamp(22px,2.4vw,36px); position:absolute; right:0; z-index:1; }
+.ep-carousel-card-number { align-items:center; color:#ff8588; display:flex; font-size:11px; font-weight:800; gap:15px; letter-spacing:.14em; line-height:1.3; text-transform:uppercase; }
+.ep-carousel-card-number > span { border-left:1px solid rgba(255,255,255,.4); color:rgba(255,255,255,.8); padding-left:15px; }
+.ep-carousel-card-content strong { font-size:clamp(26px,2.6vw,38px); font-weight:650; letter-spacing:-.055em; line-height:.99; margin-top:17px; text-transform:uppercase; }
+.ep-carousel-card-summary { color:rgba(255,255,255,.84); font-size:14px; line-height:1.5; margin-top:18px; }
+.ep-carousel-card-action { align-items:center; border-top:1px solid rgba(255,255,255,.4); display:flex; font-size:12px; font-weight:800; gap:12px; justify-content:space-between; letter-spacing:.05em; margin-top:22px; padding-top:15px; }
+.ep-carousel-slot-p0 { filter:none; opacity:1; transform:translate(-50%,-50%) translateX(0) scale(1); z-index:5; }
+.ep-carousel-slot-m1 { filter:saturate(.75); opacity:.88; transform:translate(-50%,-50%) translateX(calc(-1 * clamp(245px,30vw,420px))) rotate(-6deg) scale(.78); z-index:3; }
+.ep-carousel-slot-p1 { filter:saturate(.75); opacity:.88; transform:translate(-50%,-50%) translateX(clamp(245px,30vw,420px)) rotate(6deg) scale(.78); z-index:3; }
+.ep-carousel-slot-m2 { filter:saturate(.55); opacity:.45; transform:translate(-50%,-50%) translateX(calc(-1 * clamp(430px,53vw,770px))) rotate(-11deg) scale(.62); z-index:1; }
+.ep-carousel-slot-p2 { filter:saturate(.55); opacity:.45; transform:translate(-50%,-50%) translateX(clamp(430px,53vw,770px)) rotate(11deg) scale(.62); z-index:1; }
+.ep-carousel-card:not(.is-active) .ep-carousel-card-content strong { font-size:clamp(24px,2.3vw,34px); }
+.ep-carousel-card:not(.is-active) .ep-carousel-card-number > span { display:none; }
+.ep-carousel-card.is-active .ep-carousel-card-hit { box-shadow:0 30px 60px rgba(17,36,59,.26); }
+.ep-carousel-controls { align-items:center; display:flex; gap:32px; justify-content:center; margin:-9px auto 0; position:relative; z-index:6; }
+.ep-carousel-control { align-items:center; background:transparent; border:1px solid #aeb5bc; border-radius:50%; color:#172b49; cursor:pointer; display:flex; height:46px; justify-content:center; transition:background .25s ease,color .25s ease,border-color .25s ease; width:46px; }
+.ep-carousel-control:hover,.ep-carousel-control:focus-visible { background:#172b49; border-color:#172b49; color:white; }
+.ep-carousel-pagination { align-items:center; display:flex; gap:20px; }
+.ep-carousel-count { font-size:15px; font-weight:800; letter-spacing:.1em; white-space:nowrap; }
+.ep-carousel-count span { color:#7b838d; }
+.ep-carousel-dots { display:flex; gap:7px; }
+.ep-carousel-dots button { background:#b9bdc0; border:0; border-radius:10px; cursor:pointer; height:5px; padding:0; transition:background .25s ease,width .25s ease; width:15px; }
+.ep-carousel-dots button.is-active { background:#c6282f; width:30px; }
+.ep-carousel-announcement { height:1px; overflow:hidden; position:absolute; width:1px; clip-path:inset(50%); white-space:nowrap; }
+::view-transition-group(.product-morph),::view-transition-image-pair(.product-morph) { animation-duration:.42s; animation-timing-function:cubic-bezier(.2,.75,.2,1); }
+@media (max-width:700px) {
+  .ep-carousel { min-height:0; padding:42px 0 45px; }
+  .ep-carousel-heading h1 { font-size:clamp(48px,12vw,70px); }
+  .ep-carousel-heading > p:last-child { font-size:15px; }
+  .ep-carousel-stage { height:450px; margin-top:10px; }
+  .ep-carousel-card { height:380px; width:min(74vw,330px); }
+  .ep-carousel-slot-m1 { transform:translate(-50%,-50%) translateX(-69vw) rotate(-6deg) scale(.74); }
+  .ep-carousel-slot-p1 { transform:translate(-50%,-50%) translateX(69vw) rotate(6deg) scale(.74); }
+  .ep-carousel-slot-m2 { transform:translate(-50%,-50%) translateX(-125vw) rotate(-11deg) scale(.6); }
+  .ep-carousel-slot-p2 { transform:translate(-50%,-50%) translateX(125vw) rotate(11deg) scale(.6); }
+  .ep-carousel-card-content { padding:24px; }
+  .ep-carousel-card-content strong { font-size:clamp(26px,7vw,34px); }
+  .ep-carousel-card-number { font-size:9px; gap:9px; }
+  .ep-carousel-card-number > span { padding-left:9px; }
+  .ep-carousel-card-summary { font-size:13px; }
+  .ep-carousel-controls { gap:19px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ep-carousel * { transition-duration:.01ms !important; }
+  ::view-transition-group(.product-morph) { animation-duration:.01ms; }
+}

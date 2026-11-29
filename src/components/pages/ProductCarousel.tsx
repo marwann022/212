@@ -1,0 +1,75 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
+import { ViewTransition, useRef, useState } from "react";
+import { products } from "@/data/products";
+import "./product-carousel.css";
+
+const productImages = [
+  "/images/legacy/pexels-photo-19233057-scaled.webp",
+  "/images/legacy/pexels-photo-4254172-scaled.webp",
+  "/images/legacy/pexels-photo-29224552-scaled.webp",
+  "/images/legacy/pexels-photo-16423104-scaled.webp",
+  "/images/legacy/pexels-photo-27951598-scaled.webp",
+];
+
+function positionFor(index: number, active: number) {
+  const offset = (index - active + products.length) % products.length;
+  return offset > Math.floor(products.length / 2) ? offset - products.length : offset;
+}
+
+export function ProductCarousel() {
+  const [active, setActive] = useState(0);
+  const touchStart = useRef<number | null>(null);
+  const ignoreClickUntil = useRef(0);
+  const move = (direction: number) => setActive((current) => (current + direction + products.length) % products.length);
+
+  return <section className="ep-carousel" aria-labelledby="ep-carousel-title" aria-roledescription="carousel">
+    <div className="ep-carousel-heading">
+      <p className="ep-label"><span>01 / 05</span>THE PRODUCT AREAS</p>
+      <h1 id="ep-carousel-title">The <em>range.</em></h1>
+      <p>Explore five product areas, then open a card for the full details.</p>
+    </div>
+
+    <div className="ep-carousel-stage" onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => {
+      if (touchStart.current === null) return;
+      const distance = (event.changedTouches[0]?.clientX ?? touchStart.current) - touchStart.current;
+      touchStart.current = null;
+      if (Math.abs(distance) > 45) {
+        ignoreClickUntil.current = Date.now() + 500;
+        move(distance < 0 ? 1 : -1);
+      }
+    }}>
+      {products.map((product, index) => {
+        const position = positionFor(index, active);
+        const isActive = position === 0;
+        const content = <>
+          <ViewTransition name={`product-photo-${product.slug}`} share="product-morph" default="none">
+            <div className="ep-carousel-image"><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 600px) 82vw, 38vw" priority={index === 0} /></div>
+          </ViewTransition>
+          <span className="ep-carousel-shade" aria-hidden="true" />
+          <span className="ep-carousel-card-content">
+            <span className="ep-carousel-card-number">0{index + 1} / 0{products.length} <span>{product.eyebrow}</span></span>
+            <strong>{product.title}</strong>
+            {isActive && <><span className="ep-carousel-card-summary">{product.summary}</span><span className="ep-carousel-card-action">View product <Eye size={18} strokeWidth={1.8} aria-hidden="true" /></span></>}
+          </span>
+        </>;
+        return <div className={`ep-carousel-card ep-carousel-slot-${position < 0 ? `m${-position}` : `p${position}`} ${isActive ? "is-active" : ""}`} key={product.slug} aria-hidden={Math.abs(position) === 2}>
+          {isActive ? <Link href={`/products/${product.slug}`} className="ep-carousel-card-hit" aria-label={`View ${product.title} product page`} onClick={(event) => { if (Date.now() < ignoreClickUntil.current) event.preventDefault(); }}>{content}</Link> : <button type="button" className="ep-carousel-card-hit" onClick={() => setActive(index)} tabIndex={Math.abs(position) === 2 ? -1 : 0} aria-label={`Show ${product.title}`}>{content}</button>}
+        </div>;
+      })}
+    </div>
+
+    <div className="ep-carousel-controls">
+      <button type="button" className="ep-carousel-control" onClick={() => move(-1)} aria-label="Previous product"><ChevronLeft size={23} strokeWidth={1.8} aria-hidden="true" /></button>
+      <div className="ep-carousel-pagination" aria-label={`Product ${active + 1} of ${products.length}`}>
+        <span className="ep-carousel-count">0{active + 1} <span>/ 0{products.length}</span></span>
+        <div className="ep-carousel-dots">{products.map((product, index) => <button type="button" key={product.slug} className={index === active ? "is-active" : ""} onClick={() => setActive(index)} aria-label={`Show ${product.title}`} aria-current={index === active ? "true" : undefined} />)}</div>
+      </div>
+      <button type="button" className="ep-carousel-control" onClick={() => move(1)} aria-label="Next product"><ChevronRight size={23} strokeWidth={1.8} aria-hidden="true" /></button>
+    </div>
+    <p className="ep-carousel-announcement" aria-live="polite">{products[active].title}, product {active + 1} of {products.length}</p>
+  </section>;
+}
