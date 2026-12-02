@@ -10,8 +10,8 @@ export const metadata: Metadata = {
     "We connect manufacturers, product owners, and innovators with the right markets across the Gulf Region and North Africa.",
   ),
   icons: {
-    icon: "/images/brand/favicon-212.png",
-    apple: "/images/brand/apple-icon-212.png",
+    icon: "/images/brand/official-icon.png",
+    apple: "/images/brand/official-icon.png",
   },
 };
 
