@@ -37,7 +37,7 @@ export function ProductPage({ sector }: { sector: Sector }) {
   const productIndex = products.findIndex((item) => item.slug === sector.slug);
   const related = products.filter((item) => item.slug !== sector.slug);
   return <PageMotion className="ep-page ep-product-detail">
-    <header className="ep-detail-hero"><ViewTransition name={`product-photo-${sector.slug}`} share="product-morph" default="none"><div className="ep-detail-hero-image"><Image src={productImages[productIndex]} alt={sector.images[0].alt} fill priority sizes="100vw" /></div></ViewTransition><div className="ep-detail-shade" /><div className="ep-detail-hero-top"><Link href="/products">All products</Link><span>0{productIndex + 1} / 0{products.length}</span></div><div className="ep-detail-hero-copy"><PageLabel number={`0${productIndex + 1}`}>{sector.eyebrow}</PageLabel><h1 className={sector.title.length > 30 ? "ep-long-title" : undefined}>{sector.title}</h1><p>{sector.summary}</p></div></header>
+    <header className="ep-detail-hero"><ViewTransition name={`product-photo-${sector.slug}`} share="product-morph" default="none"><div className="ep-detail-hero-image"><Image src={productImages[productIndex]} alt={sector.images[0].alt} fill loading="eager" sizes="100vw" /></div></ViewTransition><div className="ep-detail-shade" /><div className="ep-detail-hero-top"><Link href="/products">All products</Link><span>0{productIndex + 1} / 0{products.length}</span></div><div className="ep-detail-hero-copy"><PageLabel number={`0${productIndex + 1}`}>{sector.eyebrow}</PageLabel><h1 className={sector.title.length > 30 ? "ep-long-title" : undefined}>{sector.title}</h1><p>{sector.summary}</p></div></header>
     <section className="ep-detail-overview" data-reveal><div><PageLabel number="01">THE OPPORTUNITY</PageLabel><h2>What this area covers.</h2></div><div><p className="ep-detail-lead">{sector.detail}</p><dl><div><dt>Partnership model</dt><dd>{sector.model}</dd></div><div><dt>Markets & applications</dt><dd>{sector.markets}</dd></div></dl></div></section>
     <section className="ep-detail-trends" data-reveal><div className="ep-detail-trends-heading"><PageLabel number="02">MARKET MOVEMENT</PageLabel><h2>Applications and trends.</h2></div><div className="ep-detail-trend-list">{sector.trends.map((trend, index) => <article key={trend.title}><span>0{index + 1}</span><h3>{trend.title}</h3><p>{trend.description}</p></article>)}</div></section>
     <ProductGallery title={sector.title} images={sector.images} />
@@ -49,7 +49,7 @@ export function ProductPage({ sector }: { sector: Sector }) {
 export function AboutPage() {
   return <PageMotion className="ep-page ep-about">
     <header className="ep-about-hero">
-      <Image src="/images/legacy/pexels-photo-4254172-scaled.webp" alt="Two specialists discussing a solar installation" fill priority sizes="100vw" />
+      <Image src="/images/legacy/pexels-photo-4254172-scaled.webp" alt="Two specialists discussing a solar installation" fill loading="eager" sizes="100vw" />
       <div className="ep-about-hero-shade" />
       <div className="ep-about-hero-copy"><PageLabel number="212°F">ABOUT US</PageLabel><h1>Where ideas<br />meet <em>markets.</em></h1><p>We work with manufacturers, product owners, entrepreneurs, and innovators across the Gulf Region and North Africa.</p></div>
       <span className="ep-about-hero-foot">CAIRO · GULF REGION · NORTH AFRICA</span>
@@ -69,7 +69,7 @@ export function AboutPage() {
 export function ContactPage() {
   return <PageMotion className="ep-page ep-contact">
     <header className="ep-contact-hero">
-      <Image src="/images/legacy/business-partnership.jpg" alt="Two business partners shaking hands" fill priority sizes="100vw" />
+      <Image src="/images/legacy/business-partnership.jpg" alt="Two business partners shaking hands" fill loading="eager" sizes="100vw" />
       <div className="ep-contact-hero-shade" />
       <div className="ep-contact-hero-inner"><PageLabel number="212°F">CONTACT US</PageLabel><h1>Let’s start a<br /><em>conversation.</em></h1><p>Tell us what you are building and where you want to take it. We’ll help find the next step.</p></div>
       <span className="ep-contact-hero-index">CAIRO · GULF REGION · NORTH AFRICA</span>

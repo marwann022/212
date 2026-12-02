@@ -102,7 +102,7 @@ export function ProductCarousel() {
             if (!isActive) { event.preventDefault(); select(index); }
           }}>
           <ViewTransition name={isActive ? `product-photo-${product.slug}` : `carousel-photo-${virtualIndex < 0 ? `m${-virtualIndex}` : `p${virtualIndex}`}`} share="product-morph" default="none">
-            <div className="ep-carousel-image"><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 600px) 82vw, 38vw" priority={virtualIndex === 0} /></div>
+            <div className="ep-carousel-image"><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 600px) 82vw, 38vw" loading={virtualIndex === 0 ? "eager" : "lazy"} /></div>
           </ViewTransition>
           <span className="ep-carousel-shade" aria-hidden="true" />
           <span className="ep-carousel-card-content">
