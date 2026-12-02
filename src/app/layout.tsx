@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { shareMetadata, siteUrl } from "@/data/share-metadata";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "212°F Franchise Egypt | The Extra Degree",
-  description:
-    "212°F connects international manufacturers and innovators with opportunities across the Gulf Region and North Africa.",
+  metadataBase: siteUrl,
+  applicationName: "212°F Franchise Egypt",
+  ...shareMetadata(
+    "212°F Franchise Egypt | The Extra Degree",
+    "We connect manufacturers, product owners, and innovators with the right markets across the Gulf Region and North Africa.",
+  ),
   icons: {
-    icon: "/images/brand/212-logo.png",
+    icon: "/images/brand/favicon-212.png",
+    apple: "/images/brand/apple-icon-212.png",
   },
 };
 
