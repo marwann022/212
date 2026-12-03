@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Your message is too long." }, { status: 413 });
   }
 
-  let data: { name: string; phone: string; company: string; description: string; submissionId: string };
+  let data: { name: string; phone: string; email: string; company: string; description: string; submissionId: string };
   try {
     const raw = await request.text();
     if (Buffer.byteLength(raw) > 20000) {
@@ -48,10 +48,12 @@ export async function POST(request: Request) {
     data = {
       name: field(values, "name", 120),
       phone: field(values, "phone", 40),
+      email: field(values, "email", 254, false),
       company: field(values, "company", 160, false),
       description: field(values, "description", 5000),
       submissionId: field(values, "submissionId", 36),
     };
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) throw new Error("Please check email.");
     if (!/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(data.submissionId)) {
       throw new Error("Please refresh the page and try again.");
     }
@@ -64,7 +66,7 @@ export async function POST(request: Request) {
   const inbox = process.env.FORM_INBOX || "info@212franchise.com";
   if (!apiKey || !from) return Response.json({ error: unavailable }, { status: 503 });
 
-  const fields = [["Name", data.name], ["Contact number", data.phone], ["Company", data.company], ["Description", data.description]].filter(([, value]) => value);
+  const fields = [["Name", data.name], ["Contact number", data.phone], ["Email", data.email], ["Company", data.company], ["Description", data.description]].filter(([, value]) => value);
   const reference = createHash("sha256").update(JSON.stringify(data)).digest("hex");
   try {
     const response = await fetch("https://api.resend.com/emails", {

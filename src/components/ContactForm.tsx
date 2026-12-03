@@ -29,6 +29,7 @@ export function ContactForm() {
         body: JSON.stringify({
           name: fields.get("name"),
           phone: fields.get("phone"),
+          email: fields.get("email"),
           company: fields.get("company"),
           description: fields.get("description"),
           website: fields.get("website"),
@@ -51,6 +52,7 @@ export function ContactForm() {
     <form className="detail-contact-form" onSubmit={onSubmit} aria-busy={state === "sending"}>
       <label>Name<input name="name" autoComplete="name" required maxLength={120} disabled={state !== "idle"} /></label>
       <label>Contact number<input name="phone" type="tel" autoComplete="tel" required maxLength={40} disabled={state !== "idle"} /></label>
+      <label>Email (optional)<input name="email" type="email" autoComplete="email" maxLength={254} disabled={state !== "idle"} /></label>
       <label>Company<input name="company" autoComplete="organization" maxLength={160} disabled={state !== "idle"} /></label>
       <label>Description<textarea name="description" rows={4} required maxLength={5000} disabled={state !== "idle"} /></label>
       <div className="form-honeypot" aria-hidden="true"><label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>

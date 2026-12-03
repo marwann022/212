@@ -1,3 +1,5 @@
+import type { ProductImage } from "./media-kind";
+
 const legacy = (filename: string) => `/images/legacy/${filename}.webp`;
 const series = (prefix: string, descriptions: string[]) => descriptions.map((alt, index) => ({ src: legacy(`${prefix}.${index + 1}`), alt }));
 
@@ -69,7 +71,7 @@ export type Sector = {
   markets: string;
   trends: { title: string; description: string }[];
   brief: string;
-  images: { src: string; alt: string }[];
+  images: ProductImage[];
 };
 
 export const sectors: Sector[] = [
@@ -226,6 +228,7 @@ export const sectors: Sector[] = [
     ],
     brief: "Send the drawings, dimensions, intended use, and requirements for the vessel or floating structure. Specialist engineers can assess a design and fabrication route.",
     images: [
+      { src: "/images/sectors/floating-houses.jpg", alt: "Concept visualization of floating waterfront homes", kind: "Concept" },
       { src: legacy("pexels-photo-27951598-scaled"), alt: "Marine vessel moored at a waterfront" },
       { src: legacy("Yacht.5"), alt: "Yacht interior" },
       { src: legacy("istockphoto-184981615-612x612-1"), alt: "Marine vessels being built in a workshop" },

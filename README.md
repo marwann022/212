@@ -25,3 +25,7 @@ The home and Contact Us forms send enquiries to `info@212franchise.com` through 
 ## Design direction
 
 Official navy `#253C5F`, red `#D0252A`, charcoal `#282828`, and Helvetica-led typography. Motion is purposeful, accessible, and disabled when reduced motion is requested.
+
+## Campaign videos
+
+See [VIDEO_WORKFLOW.md](VIDEO_WORKFLOW.md) for the cinematic reference-first workflow and asset prompt templates. The current mystery teaser reference pack is in [MYSTERY_CINEMATIC_BRIEF.md](MYSTERY_CINEMATIC_BRIEF.md).

@@ -8,14 +8,6 @@ import { ViewTransition, useEffect, useRef, useState } from "react";
 import { products } from "@/data/products";
 import "./product-carousel.css";
 
-const productImages = [
-  "/images/legacy/pexels-photo-19233057-scaled.webp",
-  "/images/legacy/pexels-photo-4254172-scaled.webp",
-  "/images/legacy/pexels-photo-29224552-scaled.webp",
-  "/images/legacy/pexels-photo-16423104-scaled.webp",
-  "/images/legacy/pexels-photo-27951598-scaled.webp",
-];
-
 function positionFor(index: number, active: number) {
   const offset = (index - active + products.length) % products.length;
   return offset > Math.floor(products.length / 2) ? offset - products.length : offset;
@@ -61,7 +53,7 @@ export function ProductCarousel() {
 
   return <section className="ep-carousel" aria-labelledby="ep-carousel-title" aria-roledescription="carousel">
     <div className="ep-carousel-backdrop" aria-hidden="true">
-      {products.map((product, index) => <div className={`ep-carousel-backdrop-photo${index === active ? " is-active" : ""}`} key={product.slug}><Image src={productImages[index]} alt="" fill sizes="100vw" /></div>)}
+      {products.map((product, index) => <div className={`ep-carousel-backdrop-photo${index === active ? " is-active" : ""}`} key={product.slug}><Image src={product.images[0].src} alt="" fill sizes="100vw" /></div>)}
     </div>
     <div className="ep-carousel-drawing" aria-hidden="true">
       <span className="ep-carousel-degree">212°</span>
@@ -102,7 +94,7 @@ export function ProductCarousel() {
             if (!isActive) { event.preventDefault(); select(index); }
           }}>
           <ViewTransition name={isActive ? `product-photo-${product.slug}` : `carousel-photo-${virtualIndex < 0 ? `m${-virtualIndex}` : `p${virtualIndex}`}`} share="product-morph" default="none">
-            <div className="ep-carousel-image"><Image src={productImages[index]} alt={product.images[0].alt} fill sizes="(max-width: 600px) 82vw, 38vw" loading={virtualIndex === 0 ? "eager" : "lazy"} /></div>
+            <div className="ep-carousel-image"><Image src={product.images[0].src} alt={product.images[0].alt} fill sizes="(max-width: 600px) 82vw, 38vw" loading={virtualIndex === 0 ? "eager" : "lazy"} /></div>
           </ViewTransition>
           <span className="ep-carousel-shade" aria-hidden="true" />
           <span className="ep-carousel-card-content">
