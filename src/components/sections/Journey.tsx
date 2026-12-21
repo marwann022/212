@@ -18,6 +18,7 @@ const phases = [
 
 export function Journey() {
   const root = useRef<HTMLElement>(null);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
   const [activePhase, setActivePhase] = useState(0);
 
   useGSAP(
@@ -35,13 +36,19 @@ export function Journey() {
           scrollTrigger: {
             trigger: root.current,
             start: "top 84px",
-            end: "+=360%",
+            end: "+=160%",
             pin: true,
             scrub: 0.65,
             anticipatePin: 1,
             invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const idx = Math.min(phases.length - 1, Math.floor(self.progress * phases.length));
+              setActivePhase(idx);
+            },
           },
         });
+
+        triggerRef.current = timeline.scrollTrigger ?? null;
 
         timeline.to(".journey-progress", { scaleX: 1, ease: "none", duration: 6 }, 0);
         steps.slice(1).forEach((step, index) => {
@@ -53,47 +60,70 @@ export function Journey() {
         });
       });
 
-      return () => media.revert();
+      return () => {
+        triggerRef.current = null;
+        media.revert();
+      };
     },
     { scope: root },
   );
 
+  const jumpToPhase = (index: number) => {
+    setActivePhase(index);
+    const st = triggerRef.current;
+    if (!st) return;
+    const targetProgress = index === 0 ? 0 : (index + 0.35) / phases.length;
+    const targetScroll = st.start + (st.end - st.start) * Math.min(1, targetProgress);
+    window.scrollTo({ top: targetScroll, behavior: "smooth" });
+  };
+
   return (
     <section ref={root} id="process" className="journey" aria-labelledby="journey-title">
-      <aside className="journey-intro" data-section="05">
-        <p className="section-index"><span>05</span> OUR METHODOLOGY</p>
-        <h2 id="journey-title">A clear route<br />from interest<br />to <em>impact.</em></h2>
-        <p>Six phases. Defined deliverables. No vague promises.</p>
-      </aside>
+      <div className="journey-inner">
+        <aside className="journey-intro" data-section="05">
+          <p className="section-index"><span>05</span> OUR METHODOLOGY</p>
+          <h2 id="journey-title">A clear route<br />from interest<br />to <em>impact.</em></h2>
+          <p>Six phases. Defined deliverables. No vague promises.</p>
+        </aside>
 
-      <div className="journey-stage">
-        <div className="journey-mobile-nav" aria-label="Methodology phases">
-          {phases.map(([number, title], index) => (
-            <button
-              type="button"
-              key={number}
-              className={activePhase === index ? "is-active" : ""}
-              aria-pressed={activePhase === index}
-              onClick={() => setActivePhase(index)}
-            >
-              <span>{number}</span>{title}
-            </button>
-          ))}
-        </div>
-        <div className="journey-steps">
-          {phases.map(([number, title, description], index) => (
-            <article className={`journey-step${activePhase === index ? " is-mobile-active" : ""}`} key={number}>
-              <span>{number}</span>
-              <div><h3>{title}</h3><p>{description}</p></div>
-            </article>
-          ))}
-        </div>
+        <div className="journey-stage">
+          <div className="journey-mobile-nav" aria-label="Methodology phases">
+            {phases.map(([number, title], index) => (
+              <button
+                type="button"
+                key={number}
+                className={activePhase === index ? "is-active" : ""}
+                aria-pressed={activePhase === index}
+                onClick={() => setActivePhase(index)}
+              >
+                <span>{number}</span>{title}
+              </button>
+            ))}
+          </div>
+          <div className="journey-steps">
+            {phases.map(([number, title, description], index) => (
+              <article className={`journey-step${activePhase === index ? " is-mobile-active" : ""}`} key={number}>
+                <span>{number}</span>
+                <div><h3>{title}</h3><p>{description}</p></div>
+              </article>
+            ))}
+          </div>
 
-        <div className="journey-rail" aria-hidden="true">
-          <i className="journey-progress" />
-          {phases.map(([number, title]) => (
-            <span key={number}><b>{number}</b>{title}</span>
-          ))}
+          <div className="journey-rail" role="tablist" aria-label="Jump to methodology phase">
+            <i className="journey-progress" aria-hidden="true" />
+            {phases.map(([number, title], index) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activePhase === index}
+                className={activePhase === index ? "is-active" : ""}
+                key={number}
+                onClick={() => jumpToPhase(index)}
+              >
+                <b>{number}</b>{title}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>

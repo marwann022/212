@@ -29,3 +29,7 @@ Official navy `#253C5F`, red `#D0252A`, charcoal `#282828`, and Helvetica-led ty
 ## Campaign videos
 
 See [VIDEO_WORKFLOW.md](VIDEO_WORKFLOW.md) for the cinematic reference-first workflow and asset prompt templates. The current mystery teaser reference pack is in [MYSTERY_CINEMATIC_BRIEF.md](MYSTERY_CINEMATIC_BRIEF.md).
+
+## Campaign posters
+
+See [POSTER_DESIGN_SYSTEM.md](POSTER_DESIGN_SYSTEM.md) for the bold editorial direction and the current 212°F poster study.

@@ -1,88 +1,203 @@
 "use client";
 
 import Image from "next/image";
-import { Compass, Hand } from "lucide-react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { useRef } from "react";
+import { ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-gsap.registerPlugin(useGSAP);
+interface HeroSlide {
+  id: string;
+  index: string;
+  label: string;
+  lineOne: string;
+  lineTwo: string;
+  subtitle: string;
+  image: string;
+  imageAlt: string;
+  imagePosition: string;
+}
+
+const SLIDE_DURATION_MS = 3500;
+
+const slides: HeroSlide[] = [
+  {
+    id: "markets",
+    index: "01",
+    label: "We Build Markets",
+    lineOne: "We Build",
+    lineTwo: "Markets.",
+    subtitle:
+      "Turning regional potential into lasting commercial presence across the Gulf and North Africa.",
+    image: "/images/hero/hero-markets.jpg",
+    imageAlt: "Twilight commercial skyline and coastal bridge linking regional markets",
+    imagePosition: "65% 50%",
+  },
+  {
+    id: "brands",
+    index: "02",
+    label: "We Build Brands",
+    lineOne: "We Build",
+    lineTwo: "Brands.",
+    subtitle:
+      "Shaping international products into trusted names people recognize, value, and choose.",
+    image: "/images/hero/hero-brands.jpg",
+    imageAlt: "Sculptural navy and crimson architectural monoliths in a sunlit gallery",
+    imagePosition: "64% 50%",
+  },
+  {
+    id: "ideas",
+    index: "03",
+    label: "We Make Ideas Real",
+    lineOne: "We Make",
+    lineTwo: "Ideas Real.",
+    subtitle:
+      "Connecting innovation with the partners and execution that turn vision into commercial reality.",
+    image: "/images/hero/hero-ideas.jpg",
+    imageAlt: "Illuminated modular steel and glass pavilion beside a coastal reflecting pool",
+    imagePosition: "66% 50%",
+  },
+];
 
 export function Hero() {
-  const root = useRef<HTMLElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const pointerStartX = useRef<number | null>(null);
+  const pointerStartY = useRef<number | null>(null);
 
-  useGSAP(
-    () => {
-      const media = gsap.matchMedia();
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setPrefersReducedMotion(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
 
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+  const goNext = useCallback(() => {
+    setActiveIndex((current) => (current + 1) % slides.length);
+  }, []);
 
-        timeline
-          .from(".hero-kicker > *", { yPercent: 110, duration: 0.75, stagger: 0.08 })
-          .from(".hero-title .line > span", { yPercent: 115, duration: 0.95, stagger: 0.1 }, "-=0.45")
-          .from(".hero-copy, .hero-actions", { y: 24, opacity: 0, duration: 0.8, stagger: 0.12 }, "-=0.55")
-          .from(".portrait-shell", { clipPath: "inset(0 0 100% 0)", duration: 1.25 }, "-=1.05")
-          .from(".portrait-shell img", { scale: 1.12, duration: 1.5 }, "<")
-          .from(".temperature-rail > *", { opacity: 0, x: 18, duration: 0.55, stagger: 0.08 }, "-=0.75");
+  const goPrev = useCallback(() => {
+    setActiveIndex((current) => (current - 1 + slides.length) % slides.length);
+  }, []);
 
-      });
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const timer = window.setTimeout(goNext, SLIDE_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, goNext, prefersReducedMotion]);
 
-      return () => media.revert();
-    },
-    { scope: root },
-  );
+  const handlePointerDown = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse") return;
+    pointerStartX.current = event.clientX;
+    pointerStartY.current = event.clientY;
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLElement>) => {
+    if (pointerStartX.current === null || pointerStartY.current === null) return;
+    const dx = event.clientX - pointerStartX.current;
+    const dy = event.clientY - pointerStartY.current;
+    pointerStartX.current = null;
+    pointerStartY.current = null;
+
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  };
+
+  const activeSlide = slides[activeIndex];
 
   return (
-    <section ref={root} id="top" className="hero" aria-labelledby="hero-title">
-      <div className="hero-grid" aria-hidden="true" />
-      <div className="hero-content">
-        <div className="hero-kicker" aria-label="The extra degree">
-          <span>THE</span><span>EXTRA</span><span>DEGREE</span>
+    <section
+      id="top"
+      className="hero hero-minimal"
+      aria-roledescription="carousel"
+      aria-label="212°F core pillars"
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+    >
+      <div className="hero-media" aria-hidden="true">
+        <div
+          className="hero-track"
+          style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
+        >
+          {slides.map((slide, index) => (
+            <div key={slide.id} className="hero-slide">
+              <Image
+                src={slide.image}
+                alt={slide.imageAlt}
+                fill
+                priority={index === 0}
+                loading="eager"
+                sizes="100vw"
+                style={{ objectPosition: slide.imagePosition }}
+                className="hero-slide-img"
+              />
+            </div>
+          ))}
         </div>
-
-        <h1 id="hero-title" className="hero-title">
-          <span className="line"><span>We build</span></span>
-          <span className="line"><span>markets.</span></span>
-          <span className="line hero-title-accent"><span>Not products.</span></span>
-        </h1>
-
-        <p className="hero-copy">
-          From ideas to markets. From products to brands. We connect international manufacturers and innovators with opportunities across the Gulf and North Africa.
-        </p>
-
-        <div className="hero-actions">
-          <a className="primary-action" href="#opportunities">
-            Explore opportunities <Compass size={18} aria-hidden="true" />
-          </a>
-          <a className="text-action" href="#story">Discover our story</a>
-        </div>
+        <div className="hero-scrim" />
       </div>
 
-      <div className="hero-visual">
-        <div className="portrait-shell">
-          <Image
-            src="/images/hero/founder-daughter.png"
-            alt="212°F leadership reviewing a project together"
-            fill
-            priority
-            loading="eager"
-            sizes="(max-width: 900px) 100vw, 48vw"
-            className="portrait-image"
-          />
-          <div className="portrait-caption"><span>CAIRO</span><span>EGYPT</span></div>
+      <div className="hero-inner">
+        <div className="hero-copy-block" key={activeSlide.id}>
+          <h1 className="hero-title">
+            <span className="hero-title-light">{activeSlide.lineOne}</span>
+            <span className="hero-title-strong">{activeSlide.lineTwo}</span>
+          </h1>
+          <p className="hero-copy">{activeSlide.subtitle}</p>
+          <div className="hero-actions">
+            <a className="hero-btn-primary" href="#contact">
+              Start a Conversation <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
-        <div className="temperature-rail" aria-label="The transformation from 211 to 212 degrees Fahrenheit">
-          <span>211°</span>
-          <i aria-hidden="true"><b /></i>
-          <strong>212°F</strong>
+        <div className="hero-footer">
+          <p className="hero-footnote">
+            Connecting international manufacturers and innovators with markets across the Gulf and North Africa.
+          </p>
+
+          <div
+            className="hero-indicators"
+            role="tablist"
+            aria-label="Select slide"
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                goNext();
+              } else if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                goPrev();
+              }
+            }}
+          >
+            {slides.map((slide, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`hero-ind${isActive ? " is-active" : ""}`}
+                  onClick={() => setActiveIndex(index)}
+                >
+                  <span className="hero-ind-label">{slide.label}</span>
+                  <span className="hero-ind-line" aria-hidden="true">
+                    {isActive && (
+                      <span
+                        key={`${slide.id}-${activeIndex}`}
+                        className="hero-ind-fill"
+                        style={{ animationDuration: `${SLIDE_DURATION_MS}ms` }}
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
-
-      <a href="#story" className="scroll-cue">
-        <Hand size={16} aria-hidden="true" /> <span>Scroll to the extra degree</span>
-      </a>
     </section>
   );
 }

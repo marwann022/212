@@ -10,7 +10,7 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 
 export default function Home() {
   return (
-    <main>
+    <main className="home-main">
       <Navbar />
       <Hero />
       <Transformation />

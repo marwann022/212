@@ -11,5 +11,5 @@ export const metadata: Metadata = shareMetadata(
 );
 
 export default function AboutUs() {
-  return <><Navbar /><main id="top" className="detail-page"><AboutPage /></main><ContactFooter /></>;
+  return <><Navbar /><main id="top" className="detail-page home-main"><AboutPage /></main><ContactFooter /></>;
 }

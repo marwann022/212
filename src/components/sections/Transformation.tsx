@@ -22,7 +22,7 @@ export function Transformation() {
           scrollTrigger: {
             trigger: root.current,
             start: "top 84px",
-            end: "+=120%",
+            end: "+=75%",
             pin: true,
             scrub: 0.7,
             anticipatePin: 1,

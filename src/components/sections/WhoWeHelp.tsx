@@ -52,32 +52,36 @@ export function WhoWeHelp() {
 
   return (
     <section ref={root} className="who-we-help" aria-labelledby="partners-title">
-      <header className="editorial-intro" data-section="03">
-        <p className="section-index"><span>03</span> WHO WE HELP</p>
-        <h2 id="partners-title">Built for people<br /><em>ready to move.</em></h2>
-        <p className="who-we-help-intro">A regional platform for the people building what comes next—not another directory of listings.</p>
-      </header>
+      <div className="who-we-help-inner">
+        <header className="editorial-intro" data-section="03">
+          <p className="section-index"><span>03</span> WHO WE HELP</p>
+          <h2 id="partners-title">Built for people<br /><em>ready to move.</em></h2>
+          <p className="who-we-help-intro">A regional platform for the people building what comes next—not another directory of listings.</p>
+        </header>
 
-      <div className="partner-visual">
-        <Image
-          src="/images/hero/Relations.jpg"
-          alt="212°F leadership in a working session"
-          fill
-          sizes="(max-width: 900px) 100vw, 48vw"
-          className="partner-image"
-        />
-        <span>RELATIONSHIPS<br />BEFORE TRANSACTIONS</span>
-      </div>
+        <div className="partner-visual">
+          <Image
+            src="/images/hero/Relations.jpg"
+            alt="212°F leadership in a working session"
+            fill
+            sizes="(max-width: 900px) 100vw, 48vw"
+            className="partner-image"
+          />
+          <span>RELATIONSHIPS<br />BEFORE TRANSACTIONS</span>
+        </div>
 
-      <div className="partner-list">
-        {partners.map((partner) => (
-          <article className="partner-row" key={partner.number}>
-            <span>{partner.number}</span>
-            <h3>{partner.title}</h3>
-            <p>{partner.detail}</p>
-            <partner.icon aria-hidden="true" size={25} strokeWidth={1.4} />
-          </article>
-        ))}
+        <div className="partner-list">
+          {partners.map((partner) => (
+            <article className="partner-row" key={partner.number}>
+              <span className="partner-row-num">{partner.number}</span>
+              <div className="partner-row-head">
+                <h3>{partner.title}</h3>
+                <partner.icon aria-hidden="true" size={24} strokeWidth={1.5} />
+              </div>
+              <p>{partner.detail}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

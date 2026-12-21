@@ -1,9 +1,9 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { products } from "@/data/products";
 
 const panelImages: Record<string, string> = {
@@ -16,6 +16,16 @@ const panelImages: Record<string, string> = {
 
 export function Sectors() {
   const [active, setActive] = useState(0);
+  const panelRefs = useRef<(HTMLElement | null)[]>([]);
+
+  const handlePanelSelect = (index: number) => {
+    setActive(index);
+    if (window.matchMedia("(max-width: 800px)").matches) {
+      window.setTimeout(() => {
+        panelRefs.current[index]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 120);
+    }
+  };
 
   return (
     <section id="sectors" className="sectors" aria-labelledby="sectors-title">
@@ -27,6 +37,7 @@ export function Sectors() {
       <div className="sector-film" aria-label="Five products">
         {products.map((product, index) => (
           <article
+            ref={(el) => { panelRefs.current[index] = el; }}
             className={`sector-panel${active === index ? " is-active" : ""}`}
             key={product.slug}
             onPointerEnter={(event) => {
@@ -49,7 +60,7 @@ export function Sectors() {
               aria-label={product.title}
               aria-expanded={active === index}
               aria-controls={`sector-detail-${index}`}
-              onClick={() => setActive(index)}
+              onClick={() => handlePanelSelect(index)}
             >
               <span className="sector-panel-top"><span>0{index + 1}</span><i /><span>0{products.length}</span></span>
               <span className="sector-panel-collapsed-title">{product.title}</span>
@@ -60,7 +71,10 @@ export function Sectors() {
               <h3>{product.title}</h3>
               <div className="sector-panel-detail">
                 <p>{product.summary}</p>
-                <Link href={`/products/${product.slug}`} aria-label={`Explore ${product.title}`}><Eye size={24} aria-hidden="true" /></Link>
+                <Link href={`/products/${product.slug}`} className="sector-explore-link">
+                  <span>Explore</span>
+                  <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </article>

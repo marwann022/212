@@ -71,41 +71,46 @@ export function Navbar() {
     };
   }, [productsOpen]);
 
+  const hasDarkHero = pathname === "/" || pathname === "/about-us";
+  const overHero = hasDarkHero && !scrolled && !open && !productsOpen;
+
   return (
-    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
-      <Link href="/" className="brand-mark" aria-label="212°F Franchise Egypt home" onClick={closeMenu}>
-        <Image src="/images/brand/212-logo.png" alt="212°F Franchise Egypt" width={2048} height={1443} priority />
-      </Link>
+    <header className={`site-header ${scrolled ? "is-scrolled" : ""} ${overHero ? "is-over-hero" : ""}`}>
+      <div className="site-header-inner">
+        <Link href="/" className="brand-mark" aria-label="212°F Franchise Egypt home" onClick={closeMenu}>
+          <Image src="/images/brand/212-logo.png" alt="212°F Franchise Egypt" width={2048} height={1443} priority />
+        </Link>
 
-      <nav className="desktop-nav" aria-label="Primary navigation">
-        {links.map((link) => (
-          <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setProductsOpen(false)}>{link.label}</Link>
-        ))}
-        <div className={`nav-products ${inProducts ? "is-active" : ""}`} ref={desktopProducts}>
-          <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} onClick={() => setProductsOpen(false)}>Products</Link>
-          <button type="button" aria-label={productsOpen ? "Hide product pages" : "Show product pages"} aria-expanded={productsOpen} aria-controls="desktop-products-menu" onClick={() => setProductsOpen((value) => !value)}><ChevronDown size={17} strokeWidth={2} aria-hidden="true" /></button>
-          <div id="desktop-products-menu" className={`nav-products-menu ${productsOpen ? "is-open" : ""}`} inert={!productsOpen}>
-            <p>Explore the product areas</p>
-            {products.map((product, index) => <Link key={product.slug} href={`/products/${product.slug}`} aria-current={pathname === `/products/${product.slug}` ? "page" : undefined} onClick={() => setProductsOpen(false)}><span>0{index + 1}</span>{product.title}</Link>)}
+        <nav className="desktop-nav" aria-label="Primary navigation">
+          {links.map((link) => (
+            <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setProductsOpen(false)}>{link.label}</Link>
+          ))}
+          <div className={`nav-products ${inProducts ? "is-active" : ""}`} ref={desktopProducts}>
+            <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} onClick={() => setProductsOpen(false)}>Products</Link>
+            <button type="button" aria-label={productsOpen ? "Hide product pages" : "Show product pages"} aria-expanded={productsOpen} aria-controls="desktop-products-menu" onClick={() => setProductsOpen((value) => !value)}><ChevronDown size={17} strokeWidth={2} aria-hidden="true" /></button>
+            <div id="desktop-products-menu" className={`nav-products-menu ${productsOpen ? "is-open" : ""}`} inert={!productsOpen}>
+              <p>Explore the product areas</p>
+              {products.map((product, index) => <Link key={product.slug} href={`/products/${product.slug}`} aria-current={pathname === `/products/${product.slug}` ? "page" : undefined} onClick={() => setProductsOpen(false)}><span>0{index + 1}</span>{product.title}</Link>)}
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
 
-      <Link className="nav-cta" href="/contactus" aria-current={pathname === "/contactus" ? "page" : undefined} onClick={() => setProductsOpen(false)}>
-        Contact Us <MessageCircle size={16} strokeWidth={1.8} aria-hidden="true" />
-      </Link>
+        <Link className="nav-cta" href="/contactus" aria-current={pathname === "/contactus" ? "page" : undefined} onClick={() => setProductsOpen(false)}>
+          Contact Us <MessageCircle size={16} strokeWidth={1.8} aria-hidden="true" />
+        </Link>
 
-      <button
-        ref={toggle}
-        className={`menu-trigger ${open ? "is-open" : ""}`}
-        type="button"
-        aria-label={open ? "Close menu" : "Open menu"}
-        aria-expanded={open}
-        aria-controls="mobile-menu"
-        onClick={() => { setOpen((value) => !value); setProductsOpen(false); }}
-      >
-        {open ? <X /> : <Menu />}
-      </button>
+        <button
+          ref={toggle}
+          className={`menu-trigger ${open ? "is-open" : ""}`}
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => { setOpen((value) => !value); setProductsOpen(false); }}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+      </div>
 
       <div id="mobile-menu" className={`mobile-panel ${open ? "is-open" : ""}`} inert={!open}>
         <p>FRANCHISE EGYPT</p>

@@ -1,4 +1,4 @@
-import { House } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
@@ -29,28 +29,30 @@ export function ContactFooter({ showCta = true }: { showCta?: boolean }) {
       </section>}
 
       <footer className="site-footer">
-        <div>
-          <p>212°F FRANCHISE EGYPT LLC</p>
-          <span>THE EXTRA DEGREE</span>
-        </div>
-        <address>
-          24 Al Shaheed Mustafa Riyad St.<br />Nasr City, Cairo, Egypt
-        </address>
-        <div className="footer-contact">
-          <a href="mailto:info@212franchise.com">info@212franchise.com</a>
-          <a href="tel:+20222611018">+20 2 2261 1018</a>
-          <a href="tel:+201200925552">+20 120 092 5552</a>
-          <a href="https://wa.me/201200925552" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        </div>
-        <nav className="footer-links" aria-label="Additional pages">
-          <Link href="/">Home</Link>
-          <Link href="/about-us">About us</Link>
-          <Link href="/products">Products</Link>
-          <Link href="/contactus">Contact us</Link>
-        </nav>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} 212°F Franchise Egypt</span>
-          <a href="#top"><House size={15} strokeWidth={1.7} aria-hidden="true" />Back to top</a>
+        <div className="site-footer-inner">
+          <div>
+            <p>212°F FRANCHISE EGYPT LLC</p>
+            <span>THE EXTRA DEGREE</span>
+          </div>
+          <address>
+            24 Al Shaheed Mustafa Riyad St.<br />Nasr City, Cairo, Egypt
+          </address>
+          <div className="footer-contact">
+            <a href="mailto:info@212franchise.com">info@212franchise.com</a>
+            <a href="tel:+20222611018">+20 2 2261 1018</a>
+            <a href="tel:+201200925552">+20 120 092 5552</a>
+            <a href="https://wa.me/201200925552" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          </div>
+          <nav className="footer-links" aria-label="Additional pages">
+            <Link href="/">Home</Link>
+            <Link href="/about-us">About us</Link>
+            <Link href="/products">Products</Link>
+            <Link href="/contactus">Contact us</Link>
+          </nav>
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} 212°F Franchise Egypt</span>
+            <a href="#top"><ArrowUp size={15} strokeWidth={1.8} aria-hidden="true" />Back to top</a>
+          </div>
         </div>
       </footer>
     </>
