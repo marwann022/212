@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { after } from "next/server";
+import { getProduct } from "@/data/products";
 
 const unavailable = "We couldn't send your enquiry right now. Please email us directly at";
 const invalidCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/;
@@ -46,7 +47,7 @@ const confirmation = {
 type Email = {
   from: string;
   to: string[];
-  reply_to?: string;
+  reply_to: string;
   subject: string;
   text: string;
   html: string;
@@ -89,7 +90,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Your message is too long." }, { status: 413 });
   }
 
-  let data: { name: string; phone: string; email: string; company: string; description: string; submissionId: string };
+  let data: { name: string; phone: string; email: string; company: string; product?: string; description: string; submissionId: string };
   try {
     const raw = await request.text();
     if (Buffer.byteLength(raw) > 20000) {
@@ -99,16 +100,20 @@ export async function POST(request: Request) {
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Please check your form details.");
     const values = body as Record<string, unknown>;
     if (field(values, "website", 200, false)) return Response.json({ ok: true });
+    const productSlug = field(values, "product", 100, false);
+    const product = getProduct(productSlug);
+    if (productSlug && !product) throw new Error("Please check the product area.");
     data = {
       name: field(values, "name", 120),
       phone: field(values, "phone", 40),
-      email: field(values, "email", 254, false),
+      email: field(values, "email", 254),
       company: field(values, "company", 160, false),
+      product: product?.title,
       description: field(values, "description", 5000),
       submissionId: field(values, "submissionId", 36),
     };
     if (/[\r\n\t]/.test(data.name)) throw new Error("Please check name.");
-    if (data.email && !mailbox.test(data.email)) throw new Error("Please check email.");
+    if (!mailbox.test(data.email)) throw new Error("Please enter a valid email address.");
     if (!/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(data.submissionId)) {
       throw new Error("Please refresh the page and try again.");
     }
@@ -121,13 +126,16 @@ export async function POST(request: Request) {
   const inbox = process.env.FORM_INBOX || "info@212franchise.com";
   if (!apiKey || !from) return Response.json({ error: unavailable }, { status: 503 });
 
-  const fields = [["Name", data.name], ["Contact number", data.phone], ["Email", data.email], ["Company", data.company], ["Description", data.description]].filter(([, value]) => value);
+  const fields = [
+    ["Name", data.name], ["Contact number", data.phone], ["Email", data.email],
+    ["Company", data.company], ["Product area", data.product ?? ""], ["Description", data.description],
+  ].filter(([, value]) => value);
   const reference = createHash("sha256").update(JSON.stringify(data)).digest("hex");
   try {
     await sendEmail(apiKey, `212-inquiry-${reference}`, {
       from,
       to: [inbox],
-      reply_to: data.email || undefined,
+      reply_to: data.email,
       subject: `New website enquiry — ${data.name}`,
       text: fields.map(([label, value]) => `${label}: ${value}`).join("\n\n") + `\n\nReference: ${data.submissionId}`,
       html: `<div style="font-family:Arial,sans-serif;color:#142a49;max-width:640px"><h1>New 212°F website enquiry</h1>${fields.map(([label, value]) => `<p><strong>${label}</strong><br>${escapeHtml(value).replace(/\n/g, "<br>")}</p>`).join("")}<p>Reference: ${data.submissionId}</p></div>`,
@@ -138,7 +146,7 @@ export async function POST(request: Request) {
   }
 
   // Only acknowledge accepted enquiries. A receipt failure must not prompt resubmission.
-  if (data.email && data.email.toLowerCase() !== inbox.toLowerCase()) {
+  if (data.email.toLowerCase() !== inbox.toLowerCase()) {
     after(async () => {
       try {
         await sendEmail(apiKey, `212-confirmation-${reference}`, {

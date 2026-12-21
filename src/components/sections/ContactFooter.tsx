@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 
-export function ContactFooter({ showCta = true }: { showCta?: boolean }) {
+export function ContactFooter({ showCta = false }: { showCta?: boolean }) {
   return (
     <>
       {showCta && <section id="contact" className="contact-cta" aria-labelledby="contact-title">

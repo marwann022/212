@@ -1,11 +1,31 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { FormEvent, Suspense, useState } from "react";
 import { RotateCcw, Send } from "lucide-react";
+import { getProduct } from "@/data/products";
 
 type FormState = "idle" | "sending" | "sent";
 
-export function ContactForm() {
+function EnquiryProduct({ editable }: { editable: boolean }) {
+  const product = getProduct(useSearchParams().get("product") ?? "");
+  if (!product) return null;
+
+  return (
+    <div className="form-product">
+      <input type="hidden" name="product" value={product.slug} />
+      <div><span>Product area</span><strong>{product.title}</strong></div>
+      {editable && (
+        <Link href="/contactus#enquiry" replace scroll={false} aria-label="Remove product from enquiry">
+          Remove
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export function ContactForm({ includeProduct = false }: { includeProduct?: boolean }) {
   const [state, setState] = useState<FormState>("idle");
   const [error, setError] = useState("");
   const [submissionId, setSubmissionId] = useState("");
@@ -31,6 +51,7 @@ export function ContactForm() {
           phone: fields.get("phone"),
           email: fields.get("email"),
           company: fields.get("company"),
+          product: fields.get("product"),
           description: fields.get("description"),
           website: fields.get("website"),
           submissionId: id,
@@ -56,11 +77,12 @@ export function ContactForm() {
 
   return (
     <form className="detail-contact-form" onSubmit={onSubmit} aria-busy={state === "sending"}>
+      {includeProduct && <Suspense fallback={null}><EnquiryProduct editable={state === "idle"} /></Suspense>}
       <label>Name<input name="name" autoComplete="name" required maxLength={120} disabled={state !== "idle"} /></label>
       <label>Contact number<input name="phone" type="tel" autoComplete="tel" required maxLength={40} disabled={state !== "idle"} /></label>
-      <label>Email (optional)<input name="email" type="email" autoComplete="email" maxLength={254} disabled={state !== "idle"} /></label>
-      <label>Company<input name="company" autoComplete="organization" maxLength={160} disabled={state !== "idle"} /></label>
-      <label>Description<textarea name="description" rows={4} required maxLength={5000} disabled={state !== "idle"} /></label>
+      <label>Email<input name="email" type="email" autoComplete="email" required pattern=".+@.+[.].+" title="Enter an email address like name@example.com" maxLength={254} disabled={state !== "idle"} /></label>
+      <label>Company (optional)<input name="company" autoComplete="organization" maxLength={160} disabled={state !== "idle"} /></label>
+      <label className="form-description">Description<textarea name="description" rows={4} required maxLength={5000} disabled={state !== "idle"} /></label>
       <div className="form-honeypot" aria-hidden="true"><label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className="form-actions-row">
         <button type="submit" disabled={state !== "idle"}>

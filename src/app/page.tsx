@@ -18,7 +18,7 @@ export default function Home() {
       <WhoWeHelp />
       <Sectors />
       <Journey />
-      <ContactFooter />
+      <ContactFooter showCta />
       <ScrollToTop />
     </main>
   );

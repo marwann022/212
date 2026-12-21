@@ -11,5 +11,5 @@ export const metadata: Metadata = shareMetadata(
 );
 
 export default function ContactUs() {
-  return <><Navbar /><main id="top" className="detail-page"><ContactPage /></main><ContactFooter showCta={false} /></>;
+  return <><Navbar /><main id="top" className="detail-page"><ContactPage /></main><ContactFooter /></>;
 }
