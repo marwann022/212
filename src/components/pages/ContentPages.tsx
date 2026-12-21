@@ -9,6 +9,7 @@ import { reasons, services, values, type Sector } from "@/data/site-content";
 import { PageMotion } from "./PageMotion";
 import { ProductCarousel } from "./ProductCarousel";
 import { ProductGallery } from "./ProductGallery";
+import { ArrowRight } from "lucide-react";
 import "./editorial-pages.css";
 
 function PageLabel({ number, children }: { number: string; children: React.ReactNode }) {
@@ -50,7 +51,7 @@ export function AboutPage() {
     <header className="ep-about-hero">
       <Image src="/images/legacy/pexels-photo-4254172-scaled.webp" alt="Two specialists discussing a solar installation" fill loading="eager" sizes="100vw" />
       <div className="ep-about-hero-shade" />
-      <div className="ep-about-hero-copy"><PageLabel number="212°F">ABOUT US</PageLabel><h1>Where ideas<br />meet <em>markets.</em></h1><p>We work with manufacturers, product owners, entrepreneurs, and innovators across the Gulf Region and North Africa.</p><div className="ep-about-hero-links"><a href="#about-work">What we do</a><Link href="/contactus">Contact us</Link></div></div>
+      <div className="ep-about-hero-copy"><PageLabel number="212°F">ABOUT US</PageLabel><h1>Where Ideas<br />Meet <em>Markets.</em></h1><p>We work with manufacturers, product owners, entrepreneurs, and innovators across the Gulf Region and North Africa.</p><div className="ep-about-hero-links"><a className="hero-btn-primary text-shadow-black" href="#about-work">What we do  <ArrowRight size={15} strokeWidth={2} aria-hidden="true" /></a><Link href="/contactus">Contact us</Link></div></div>
       <span className="ep-about-hero-foot">CAIRO · GULF REGION · NORTH AFRICA</span>
     </header>
     <section className="ep-about-intro" aria-labelledby="ep-about-intro-title">

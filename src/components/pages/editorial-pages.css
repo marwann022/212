@@ -115,9 +115,9 @@
 .ep-about-hero h1 { font-size:clamp(44px,5.4vw,82px); font-weight:500; letter-spacing:-.03em; line-height:1.05; margin:24px 0 28px; text-transform:none; }
 .ep-about-hero h1 em { color:#f15a5e; }
 .ep-about-hero-copy > p:not(.ep-label) { color:rgba(255,255,255,.86); font-size:clamp(16px,1.25vw,19px); line-height:1.65; max-width:520px; }
-.ep-about-hero-links { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
-.ep-about-hero-links a { align-items:center; border:1px solid rgba(255,255,255,.55); border-radius:8px; color:white; display:inline-flex; font-size:14px; font-weight:600; justify-content:center; min-height:44px; padding:10px 18px; transition:background .2s,color .2s,border-color .2s; }
-.ep-about-hero-links a:hover,.ep-about-hero-links a:focus-visible { background:white; border-color:white; color:var(--ep-ink); }
+.ep-about-hero-links { align-items:center; display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+.ep-about-hero-links a:not(.hero-btn-primary) { align-items:center; border:1px solid rgba(255,255,255,.55); border-radius:8px; color:white; display:inline-flex; font-size:14px; font-weight:600; justify-content:center; min-height:48px; padding:12px 20px; transition:background .2s,color .2s,border-color .2s; }
+.ep-about-hero-links a:not(.hero-btn-primary):hover,.ep-about-hero-links a:not(.hero-btn-primary):focus-visible { background:white; border-color:white; color:var(--ep-ink); }
 .ep-about-work { scroll-margin-top:var(--nav-height,84px); }
 .ep-about-hero-foot { align-self:flex-end; border-top:1px solid rgba(255,255,255,.38); font-size:11px; font-weight:700; letter-spacing:.18em; padding-top:14px; position:relative; z-index:1; }
 @keyframes ep-about-image-enter { from { opacity:.55; transform:scale(1.08); } to { opacity:1; transform:scale(1); } }
