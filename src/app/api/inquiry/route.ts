@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 
-const unavailable = "We couldn't send your enquiry right now. Please email info@212franchise.com.";
+const unavailable = "We couldn't send your enquiry right now. Please email us directly at";
 const invalidCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/;
+// Only one plain mailbox may be used in Reply-To, never a list or a display name.
+const mailbox = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
 function field(body: Record<string, unknown>, key: string, max: number, required = true) {
   const raw = body[key];
@@ -53,7 +55,8 @@ export async function POST(request: Request) {
       description: field(values, "description", 5000),
       submissionId: field(values, "submissionId", 36),
     };
-    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) throw new Error("Please check email.");
+    if (/[\r\n\t]/.test(data.name)) throw new Error("Please check name.");
+    if (data.email && !mailbox.test(data.email)) throw new Error("Please check email.");
     if (!/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(data.submissionId)) {
       throw new Error("Please refresh the page and try again.");
     }
@@ -80,6 +83,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from,
         to: [inbox],
+        reply_to: data.email || undefined,
         subject: `New website enquiry — ${data.name}`,
         text: fields.map(([label, value]) => `${label}: ${value}`).join("\n\n") + `\n\nReference: ${data.submissionId}`,
         html: `<div style="font-family:Arial,sans-serif;color:#142a49;max-width:640px"><h1>New 212°F website enquiry</h1>${fields.map(([label, value]) => `<p><strong>${label}</strong><br>${escapeHtml(value).replace(/\n/g, "<br>")}</p>`).join("")}<p>Reference: ${data.submissionId}</p></div>`,
