@@ -62,7 +62,7 @@ export function WhoWeHelp() {
         <div className="partner-visual">
           <Image
             src="/images/hero/Relations.jpg"
-            alt="212°F leadership in a working session"
+            alt="Five business professionals standing together in front of an office analytics display"
             fill
             sizes="(max-width: 900px) 100vw, 48vw"
             className="partner-image"

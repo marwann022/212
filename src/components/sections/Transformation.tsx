@@ -35,12 +35,14 @@ export function Transformation() {
             value: 212,
             ease: "none",
             onUpdate: () => {
-              if (degree.current) degree.current.textContent = state.value > 211.96 ? "212" : state.value.toFixed(1);
+              const reached = state.value > 211.96;
+              if (degree.current) degree.current.textContent = reached ? "212" : state.value.toFixed(1);
+              setBoiling((prev) => (prev === reached ? prev : reached));
             },
           }, 0)
           .to(".threshold-before", { opacity: 0.22, xPercent: -8, ease: "power2.inOut" }, 0.12)
           .to(".threshold-after", { opacity: 1, xPercent: 0, ease: "power2.inOut" }, 0.18)
-          .from(".threshold-outcome", { y: 28, opacity: 0, stagger: 0.08, ease: "power3.out" }, 0.42);
+          .from(".threshold-outcome", { y: 20, stagger: 0.08, ease: "power3.out" }, 0.42);
       });
 
       return () => media.revert();
@@ -65,7 +67,7 @@ export function Transformation() {
           </div>
 
           <div className="threshold-core">
-            <p>BOILING POINT</p>
+            <p>{boiling ? "BOILING POINT" : "THRESHOLD"}</p>
             <div className="threshold-readout"><span ref={degree}>{boiling ? "212" : "211.0"}</span><sup>°F</sup></div>
             <div className="threshold-meter" aria-hidden="true"><i className="threshold-meter-fill" /><b /></div>
             <button type="button" aria-pressed={boiling} onClick={() => setBoiling((value) => !value)}>

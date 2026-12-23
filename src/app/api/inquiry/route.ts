@@ -1,23 +1,15 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { after } from "next/server";
 import { getProduct } from "@/data/products";
+import {
+  isSmartHomeProduct,
+  validateInquiryInput,
+  type RawInquiryInput,
+} from "@/lib/inquiry-validation";
 
-const unavailable = "We couldn't send your enquiry right now. Please email us directly at";
-const invalidCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/;
-// Only one plain mailbox may be used in Reply-To, never a list or a display name.
-const mailbox = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
-
-function field(body: Record<string, unknown>, key: string, max: number, required = true) {
-  const raw = body[key];
-  if (!required && (raw === null || raw === undefined)) return "";
-  if (typeof raw !== "string") throw new Error(`Please check ${key}.`);
-  const value = raw.trim();
-  if ((required && !value) || value.length > max || invalidCharacters.test(value)) {
-    throw new Error(`Please check ${key}.`);
-  }
-  return value;
-}
+const unavailable = "We couldn't send your enquiry right now. Please try again or email us at";
+const UUID_V4_REGEX = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -75,74 +67,135 @@ async function sendEmail(apiKey: string, key: string, email: Email, retry = fals
   throw new Error(`Resend status ${response?.status}`);
 }
 
+function redirectToContact(request: Request, status: "sent" | "error") {
+  const url = new URL(`/contactus?enquiry=${status}#enquiry`, request.url);
+  return Response.redirect(url, 303);
+}
+
 export async function POST(request: Request) {
+  const contentType = request.headers.get("content-type") || "";
+  const isJson = /^application\/json(?:\s*;|$)/i.test(contentType);
+  const isForm = /^application\/x-www-form-urlencoded(?:\s*;|$)/i.test(contentType);
+
   const origin = request.headers.get("origin");
   let sameHost = false;
-  try { sameHost = Boolean(origin && new URL(origin).host === request.headers.get("host")); } catch { /* Invalid origin. */ }
+  try {
+    sameHost = Boolean(origin && new URL(origin).host === request.headers.get("host"));
+  } catch {
+    /* Invalid origin. */
+  }
   if (!sameHost || request.headers.get("sec-fetch-site") === "cross-site") {
     return Response.json({ error: "Please submit the form from this website." }, { status: 403 });
   }
-  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
+  if (!isJson && !isForm) {
     return Response.json({ error: "Invalid request format." }, { status: 415 });
   }
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > 20000) {
-    return Response.json({ error: "Your message is too long." }, { status: 413 });
+    return isForm
+      ? redirectToContact(request, "error")
+      : Response.json({ error: "Your message is too long." }, { status: 413 });
   }
 
-  let data: { name: string; phone: string; email: string; company: string; product?: string; description: string; submissionId: string };
+  let rawValues: Record<string, unknown>;
   try {
     const raw = await request.text();
     if (Buffer.byteLength(raw) > 20000) {
-      return Response.json({ error: "Your message is too long." }, { status: 413 });
+      return isForm
+        ? redirectToContact(request, "error")
+        : Response.json({ error: "Your message is too long." }, { status: 413 });
     }
-    const body: unknown = JSON.parse(raw);
-    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Please check your form details.");
-    const values = body as Record<string, unknown>;
-    if (field(values, "website", 200, false)) return Response.json({ ok: true });
-    const productSlug = field(values, "product", 100, false);
-    const product = getProduct(productSlug);
-    if (productSlug && !product) throw new Error("Please check the product area.");
-    data = {
-      name: field(values, "name", 120),
-      phone: field(values, "phone", 40),
-      email: field(values, "email", 254),
-      company: field(values, "company", 160, false),
-      product: product?.title,
-      description: field(values, "description", 5000),
-      submissionId: field(values, "submissionId", 36),
-    };
-    if (/[\r\n\t]/.test(data.name)) throw new Error("Please check name.");
-    if (!mailbox.test(data.email)) throw new Error("Please enter a valid email address.");
-    if (!/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(data.submissionId)) {
-      throw new Error("Please refresh the page and try again.");
+    if (isJson) {
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Please check your form details.");
+      }
+      rawValues = parsed as Record<string, unknown>;
+    } else {
+      const params = new URLSearchParams(raw);
+      rawValues = Object.fromEntries(params.entries());
     }
   } catch (error) {
-    return Response.json({ error: error instanceof SyntaxError ? "Invalid request format." : error instanceof Error ? error.message : "Please check your form details." }, { status: 400 });
+    if (isForm) return redirectToContact(request, "error");
+    return Response.json(
+      { error: error instanceof SyntaxError ? "Invalid request format." : "Please check your form details." },
+      { status: 400 },
+    );
   }
+
+  const honeypot = typeof rawValues.website === "string" ? rawValues.website.trim() : "";
+  if (honeypot) {
+    return isForm ? redirectToContact(request, "sent") : Response.json({ ok: true });
+  }
+
+  const validation = validateInquiryInput(rawValues as RawInquiryInput);
+  if (!validation.ok) {
+    if (isForm) return redirectToContact(request, "error");
+    return Response.json({ error: validation.error, fieldErrors: validation.fieldErrors }, { status: 400 });
+  }
+
+  const product = validation.data.productSlug ? getProduct(validation.data.productSlug) : undefined;
+  if (validation.data.productSlug && !product) {
+    if (isForm) return redirectToContact(request, "error");
+    return Response.json(
+      { error: "Please check the product area.", fieldErrors: { product: "Please check the product area." } },
+      { status: 400 },
+    );
+  }
+
+  const rawSubmissionId = typeof rawValues.submissionId === "string" ? rawValues.submissionId.trim() : "";
+  const submissionId = isForm ? (UUID_V4_REGEX.test(rawSubmissionId) ? rawSubmissionId : randomUUID()) : rawSubmissionId;
+  if (!UUID_V4_REGEX.test(submissionId)) {
+    return Response.json({ error: "Please refresh the page and try again." }, { status: 400 });
+  }
+
+  const data = {
+    name: validation.data.name,
+    phone: validation.data.phone,
+    email: validation.data.email,
+    company: validation.data.company,
+    product: product?.title,
+    productSlug: product?.slug,
+    description: validation.data.description,
+    submissionId,
+  };
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   const inbox = process.env.FORM_INBOX || "info@212franchise.com";
-  if (!apiKey || !from) return Response.json({ error: unavailable }, { status: 503 });
+  if (!apiKey || !from) {
+    return isForm
+      ? redirectToContact(request, "error")
+      : Response.json({ error: unavailable }, { status: 503 });
+  }
 
+  const isPendingInterest = isSmartHomeProduct(data.productSlug);
   const fields = [
-    ["Name", data.name], ["Contact number", data.phone], ["Email", data.email],
-    ["Company", data.company], ["Product area", data.product ?? ""], ["Description", data.description],
+    ["Name", data.name],
+    ["Contact number", data.phone],
+    ["Email", data.email],
+    ["Company", data.company],
+    ["Product area", data.product ?? ""],
+    ["Status", isPendingInterest ? "Pending launch (interest registration)" : ""],
+    ["Description", data.description],
   ].filter(([, value]) => value);
+
   const reference = createHash("sha256").update(JSON.stringify(data)).digest("hex");
+  const subjectPrefix = isPendingInterest ? "New interest registration (pending launch)" : "New website enquiry";
   try {
     await sendEmail(apiKey, `212-inquiry-${reference}`, {
       from,
       to: [inbox],
       reply_to: data.email,
-      subject: `New website enquiry — ${data.name}`,
+      subject: `${subjectPrefix} — ${data.name}`,
       text: fields.map(([label, value]) => `${label}: ${value}`).join("\n\n") + `\n\nReference: ${data.submissionId}`,
-      html: `<div style="font-family:Arial,sans-serif;color:#142a49;max-width:640px"><h1>New 212°F website enquiry</h1>${fields.map(([label, value]) => `<p><strong>${label}</strong><br>${escapeHtml(value).replace(/\n/g, "<br>")}</p>`).join("")}<p>Reference: ${data.submissionId}</p></div>`,
+      html: `<div style="font-family:Arial,sans-serif;color:#142a49;max-width:640px"><h1>${escapeHtml(subjectPrefix)}</h1>${fields.map(([label, value]) => `<p><strong>${label}</strong><br>${escapeHtml(value).replace(/\n/g, "<br>")}</p>`).join("")}<p>Reference: ${data.submissionId}</p></div>`,
     });
   } catch (error) {
     console.error("inquiry_send_failed", { reference: data.submissionId, reason: error instanceof Error ? error.message : "unknown" });
-    return Response.json({ error: unavailable }, { status: 502 });
+    return isForm
+      ? redirectToContact(request, "error")
+      : Response.json({ error: unavailable }, { status: 502 });
   }
 
   // Only acknowledge accepted enquiries. A receipt failure must not prompt resubmission.
@@ -160,5 +213,6 @@ export async function POST(request: Request) {
       }
     });
   }
-  return Response.json({ ok: true });
+
+  return isForm ? redirectToContact(request, "sent") : Response.json({ ok: true });
 }

@@ -97,7 +97,7 @@ export function Pillars() {
           </article>
         ))}
       </div>
-      <div className="build-next"><Link href="/contactus">Discuss your next opportunity</Link></div>
+      <div className="build-next"><Link href="/contactus#enquiry">Discuss your next opportunity</Link></div>
     </section>
   );
 }

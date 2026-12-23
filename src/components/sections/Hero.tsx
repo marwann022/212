@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface HeroSlide {
@@ -60,6 +61,13 @@ const slides: HeroSlide[] = [
 export function Hero() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [isDocumentHidden, setIsDocumentHidden] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const pointerStartX = useRef<number | null>(null);
   const pointerStartY = useRef<number | null>(null);
 
@@ -71,6 +79,29 @@ export function Hero() {
     return () => media.removeEventListener("change", sync);
   }, []);
 
+  useEffect(() => {
+    const onVisibility = () => setIsDocumentHidden(document.hidden);
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsInView(entries.some((entry) => entry.isIntersecting));
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const isPaused =
+    prefersReducedMotion || isKeyboardFocused || isManuallyPaused || isDocumentHidden || !isInView;
+
   const goNext = useCallback(() => {
     setActiveIndex((current) => (current + 1) % slides.length);
   }, []);
@@ -80,10 +111,22 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    if (isPaused) return;
     const timer = window.setTimeout(goNext, SLIDE_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, goNext, prefersReducedMotion]);
+  }, [activeIndex, goNext, isPaused]);
+
+  const selectSlide = (index: number, moveFocus = false) => {
+    setActiveIndex(index);
+    if (moveFocus) {
+      tabRefs.current[index]?.focus();
+    }
+  };
+
+  const resetPointer = () => {
+    pointerStartX.current = null;
+    pointerStartY.current = null;
+  };
 
   const handlePointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (event.pointerType === "mouse") return;
@@ -95,8 +138,7 @@ export function Hero() {
     if (pointerStartX.current === null || pointerStartY.current === null) return;
     const dx = event.clientX - pointerStartX.current;
     const dy = event.clientY - pointerStartY.current;
-    pointerStartX.current = null;
-    pointerStartY.current = null;
+    resetPointer();
 
     if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       if (dx < 0) goNext();
@@ -108,12 +150,14 @@ export function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="hero hero-minimal"
       aria-roledescription="carousel"
       aria-label="212°F core pillars"
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
+      onPointerCancel={resetPointer}
     >
       <div className="hero-media" aria-hidden="true">
         <div
@@ -139,62 +183,107 @@ export function Hero() {
       </div>
 
       <div className="hero-inner">
-        <div className="hero-copy-block" key={activeSlide.id}>
-          <h1 className="hero-title">
-            <span className="hero-title-light">{activeSlide.lineOne}</span>
-            <span className="hero-title-strong">{activeSlide.lineTwo}</span>
-          </h1>
-          <p className="hero-copy">{activeSlide.subtitle}</p>
+        <div className="hero-copy-block">
+          <div key={activeSlide.id} className="hero-copy-text">
+            <h1 className="hero-title">
+              <span className="hero-title-light">{activeSlide.lineOne}</span>
+              <span className="hero-title-strong">{activeSlide.lineTwo}</span>
+            </h1>
+            <p className="hero-copy">{activeSlide.subtitle}</p>
+          </div>
           <div className="hero-actions">
             <a className="hero-btn-primary" href="#contact">
-              Start a Conversation <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+              <span>Start a Conversation</span>
+              <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </a>
+            <Link className="hero-btn-secondary" href="/products">
+              <span>Explore products</span>
+            </Link>
           </div>
         </div>
 
         <div className="hero-footer">
           <p className="hero-footnote">
-            Connecting international manufacturers and innovators with markets across the Gulf and North Africa.
+            We help manufacturers find distributors and launch products in the Gulf and North Africa.
           </p>
 
           <div
-            className="hero-indicators"
-            role="tablist"
-            aria-label="Select slide"
-            onKeyDown={(event) => {
-              if (event.key === "ArrowRight") {
-                event.preventDefault();
-                goNext();
-              } else if (event.key === "ArrowLeft") {
-                event.preventDefault();
-                goPrev();
+            ref={controlsRef}
+            className="hero-controls-group"
+            onFocusCapture={(event) => {
+              if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) {
+                setIsKeyboardFocused(true);
+              }
+            }}
+            onBlurCapture={(event) => {
+              const nextTarget = event.relatedTarget as Node | null;
+              if (!nextTarget || !controlsRef.current?.contains(nextTarget)) {
+                setIsKeyboardFocused(false);
               }
             }}
           >
-            {slides.map((slide, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`hero-ind${isActive ? " is-active" : ""}`}
-                  onClick={() => setActiveIndex(index)}
-                >
-                  <span className="hero-ind-label">{slide.label}</span>
-                  <span className="hero-ind-line" aria-hidden="true">
-                    {isActive && (
-                      <span
-                        key={`${slide.id}-${activeIndex}`}
-                        className="hero-ind-fill"
-                        style={{ animationDuration: `${SLIDE_DURATION_MS}ms` }}
-                      />
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+            <div
+              className="hero-indicators"
+              role="tablist"
+              aria-label="Select slide"
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight") {
+                  event.preventDefault();
+                  selectSlide((activeIndex + 1) % slides.length, true);
+                } else if (event.key === "ArrowLeft") {
+                  event.preventDefault();
+                  selectSlide((activeIndex - 1 + slides.length) % slides.length, true);
+                } else if (event.key === "Home") {
+                  event.preventDefault();
+                  selectSlide(0, true);
+                } else if (event.key === "End") {
+                  event.preventDefault();
+                  selectSlide(slides.length - 1, true);
+                }
+              }}
+            >
+              {slides.map((slide, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    ref={(el) => { tabRefs.current[index] = el; }}
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    className={`hero-ind${isActive ? " is-active" : ""}`}
+                    onClick={() => selectSlide(index)}
+                  >
+                    <span className="hero-ind-label">{slide.label}</span>
+                    <span className="hero-ind-line" aria-hidden="true">
+                      {isActive && (
+                        <span
+                          key={`${slide.id}-${activeIndex}-${isPaused ? "paused" : "running"}`}
+                          className={`hero-ind-fill${isManuallyPaused || prefersReducedMotion ? " is-static" : ""}`}
+                          style={{
+                            animationDuration: `${SLIDE_DURATION_MS}ms`,
+                            animationPlayState: isPaused ? "paused" : "running",
+                          }}
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {!prefersReducedMotion && (
+              <button
+                type="button"
+                className="hero-autoplay-toggle"
+                aria-pressed={isManuallyPaused}
+                aria-label={isManuallyPaused ? "Resume slide rotation" : "Pause slide rotation"}
+                onClick={() => setIsManuallyPaused((paused) => !paused)}
+              >
+                {isManuallyPaused ? <Play size={14} strokeWidth={2} aria-hidden="true" /> : <Pause size={14} strokeWidth={2} aria-hidden="true" />}
+              </button>
+            )}
           </div>
         </div>
       </div>
