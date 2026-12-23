@@ -26,6 +26,7 @@ body {
 a { color: inherit; text-decoration: none; }
 button, a { -webkit-tap-highlight-color: transparent; }
 [id] { scroll-margin-top: var(--nav-height); }
+.degree-unit { font-size: .64em; font-weight: inherit; letter-spacing: 0; line-height: 0; margin-left: .04em; position: relative; top: -.38em; vertical-align: baseline; }
 section[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 main { overflow-x: clip; padding-top: var(--nav-height); }
 main.home-main { padding-top: 0; }
@@ -139,7 +140,8 @@ main.home-main { padding-top: 0; }
 .threshold-header > p:last-child { color: rgba(255,255,255,.48); font-size: 12px; letter-spacing: .04em; margin: 0; }
 .threshold-board { align-items: center; display: grid; grid-template-columns: 1fr minmax(420px,1.15fr) 1fr; min-height: 0; position: relative; }
 .threshold-side { display: flex; flex-direction: column; gap: 16px; opacity: .7; position: relative; }
-.threshold-side > span { font-size: min(6.5vw, 112px); font-weight: 600; letter-spacing: -.035em; line-height: .82; }
+.threshold-side > span { align-items: flex-start; display: inline-flex; font-size: min(6.5vw, 112px); font-weight: 600; letter-spacing: -.035em; line-height: .82; }
+.threshold-side > span .degree-unit { font-size: max(14px, .26em); font-weight: 700; line-height: 1; margin-left: .22em; top: -.08em; }
 .threshold-side small { color: rgba(255,255,255,.48); font-size: 11px; font-weight: 800; letter-spacing: .16em; }
 .threshold-after { align-items: flex-end; color: #ff4f54; opacity: .2; transform: translateX(8%); }
 .threshold-after small { color: #ff7478; }

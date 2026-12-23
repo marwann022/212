@@ -7,6 +7,9 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Suspense, ViewTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { products } from "@/data/products";
 import {
+  HISTORY_ENTRY_KEY,
+  buildHistoryStateWithEntryId,
+  buildSyncedProductUrl,
   parseSavedCarouselState,
   resolveCarouselIndex,
   resolveTabKeyAction,
@@ -17,14 +20,69 @@ import "./product-carousel.css";
 const STORAGE_KEY = "212-products-carousel-state";
 const PRODUCT_SLUGS = products.map((product) => product.slug);
 
+// Tracks whether the user has already navigated within this SPA session so an earlier
+// hard reload does not falsely block Back-button focus restoration later in the session.
+let hasSpaNavigated = false;
+
 function positionFor(index: number, active: number) {
   const offset = (index - active + products.length) % products.length;
   return offset > Math.floor(products.length / 2) ? offset - products.length : offset;
 }
 
-function persistState(slug: string, scrollY?: number, restoreFocus = false) {
+function readExistingEntryId(): string | null {
+  try {
+    const navKey = (window as Window & { navigation?: { currentEntry?: { key?: string } } }).navigation?.currentEntry?.key;
+    if (typeof navKey === "string" && navKey) return navKey;
+    const state = window.history.state as Record<string, unknown> | null;
+    if (state && typeof state[HISTORY_ENTRY_KEY] === "string" && state[HISTORY_ENTRY_KEY]) {
+      return state[HISTORY_ENTRY_KEY] as string;
+    }
+  } catch {
+    // Ignore history access errors.
+  }
+  return null;
+}
+
+function createEntryId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `entry-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function ensureEntryId(): string {
+  const existing = readExistingEntryId();
+  if (existing) return existing;
+  const nextId = createEntryId();
+  try {
+    const nextState = buildHistoryStateWithEntryId(window.history.state, nextId);
+    window.history.replaceState(nextState, "");
+  } catch {
+    // Ignore history replace errors.
+  }
+  return nextId;
+}
+
+function syncProductQuery(nextSlug: string, entryId: string) {
+  try {
+    const nextUrl = buildSyncedProductUrl(
+      window.location.pathname,
+      window.location.search,
+      window.location.hash,
+      nextSlug,
+    );
+    if (!nextUrl) return;
+    const nextState = buildHistoryStateWithEntryId(window.history.state, entryId);
+    window.history.replaceState(nextState, "", nextUrl);
+  } catch {
+    // Ignore history replace errors.
+  }
+}
+
+function persistState(entryId: string, slug: string, scrollY?: number, restoreFocus = false) {
   try {
     const payload: SavedCarouselState = {
+      entryId,
       slug,
       ...(typeof scrollY === "number" ? { scrollY } : {}),
       ...(restoreFocus ? { restoreFocus: true } : {}),
@@ -51,6 +109,9 @@ function ProductCarouselInner() {
   const tabListRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const activeLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const activeRef = useRef(active);
+  const entryIdRef = useRef<string | null>(null);
+  const handledEntryIdRef = useRef<string | null>(null);
   const restoreFocusToActive = useRef(false);
 
   // Pointer & touch gesture refs
@@ -61,31 +122,68 @@ function ProductCarouselInner() {
   const ignoreNextClick = useRef(false);
   const clickGuardTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Restore explicit ?product=<slug> OR saved sessionStorage state (browser Back) without overwriting saved state first.
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  // Restore originating catalogue history entry on browser Back, or honor a fresh `?product=<slug>` link.
   useEffect(() => {
     products.forEach((product) => router.prefetch(`/products/${product.slug}`));
 
     let frame: number | null = null;
     try {
+      const existingEntryId = readExistingEntryId();
+      if (existingEntryId && handledEntryIdRef.current === existingEntryId) {
+        return;
+      }
+
       const saved = parseSavedCarouselState(window.sessionStorage.getItem(STORAGE_KEY));
-      const resolved = resolveCarouselIndex(querySlug, saved, PRODUCT_SLUGS);
+      const navEntry = performance.getEntriesByType?.("navigation")?.[0] as PerformanceNavigationTiming | undefined;
+      const isReload = !hasSpaNavigated && navEntry?.type === "reload";
+
+      const resolved = resolveCarouselIndex({
+        querySlug,
+        savedState: saved,
+        currentEntryId: existingEntryId,
+        validSlugs: PRODUCT_SLUGS,
+        isReload,
+      });
+
+      const activeEntryId = existingEntryId ?? ensureEntryId();
+      entryIdRef.current = activeEntryId;
 
       frame = window.requestAnimationFrame(() => {
-        if (resolved.source === "query") {
-          setCursor(resolved.index);
-          persistState(products[resolved.index].slug);
-        } else if (resolved.source === "saved") {
-          if (resolved.index > 0) setCursor(resolved.index);
+        if (handledEntryIdRef.current === activeEntryId) return;
+        handledEntryIdRef.current = activeEntryId;
+        const targetSlug = products[resolved.index].slug;
+
+        if (resolved.source === "return") {
+          const needsIndexChange = resolved.index !== activeRef.current;
+          // Consume focus restoration immediately so subsequent refreshes never steal focus.
+          persistState(activeEntryId, targetSlug, resolved.restoreScrollY, false);
+          syncProductQuery(targetSlug, activeEntryId);
+
           if (typeof resolved.restoreScrollY === "number" && resolved.restoreScrollY > 0) {
             window.scrollTo({ top: resolved.restoreScrollY, behavior: "instant" as ScrollBehavior });
           }
-          if (resolved.restoreFocus) {
-            // Clear restoreFocus so manual refreshes do not steal focus, and focus active card without shifting scroll.
-            persistState(products[resolved.index].slug, resolved.restoreScrollY, false);
+
+          if (needsIndexChange) {
+            if (resolved.restoreFocus) {
+              restoreFocusToActive.current = true;
+            }
+            setCursor(resolved.index);
+          } else if (resolved.restoreFocus) {
             window.requestAnimationFrame(() => {
               activeLinkRef.current?.focus({ preventScroll: true });
             });
           }
+        } else if (resolved.source === "query") {
+          if (resolved.index !== activeRef.current) {
+            setCursor(resolved.index);
+          }
+          persistState(activeEntryId, targetSlug, undefined, false);
+        } else {
+          persistState(activeEntryId, targetSlug, undefined, false);
         }
       });
     } catch {
@@ -147,14 +245,24 @@ function ProductCarouselInner() {
     }
   }, [active]);
 
-  const move = useCallback((step: number) => {
-    setCursor((current) => {
-      const next = current + step;
-      const nextActive = ((next % products.length) + products.length) % products.length;
-      persistState(products[nextActive].slug);
-      return next;
-    });
+  const commitSelection = useCallback((nextIndex: number) => {
+    activeRef.current = nextIndex;
+    const entryId = entryIdRef.current ?? ensureEntryId();
+    entryIdRef.current = entryId;
+    handledEntryIdRef.current = entryId;
+    const nextSlug = products[nextIndex].slug;
+    syncProductQuery(nextSlug, entryId);
+    persistState(entryId, nextSlug, undefined, false);
   }, []);
+
+  const move = useCallback(
+    (step: number) => {
+      const nextActive = (((activeRef.current + step) % products.length) + products.length) % products.length;
+      commitSelection(nextActive);
+      setCursor((current) => current + step);
+    },
+    [commitSelection],
+  );
 
   const select = useCallback(
     (index: number, preserveCardFocus = false) => {
@@ -163,10 +271,10 @@ function ProductCarouselInner() {
       if (preserveCardFocus) {
         restoreFocusToActive.current = true;
       }
-      persistState(products[index].slug);
+      commitSelection(index);
       setCursor((current) => current + offset);
     },
-    [active],
+    [active, commitSelection],
   );
 
   const armClickGuard = () => {
@@ -406,7 +514,11 @@ function ProductCarouselInner() {
                       event.preventDefault();
                       return;
                     }
-                    persistState(product.slug, window.scrollY, true);
+                    hasSpaNavigated = true;
+                    const entryId = entryIdRef.current ?? ensureEntryId();
+                    entryIdRef.current = entryId;
+                    syncProductQuery(product.slug, entryId);
+                    persistState(entryId, product.slug, window.scrollY, true);
                   }}
                 >
                   {cardInner}

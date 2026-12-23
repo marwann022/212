@@ -11,10 +11,14 @@ import {
   validateInquiryInput,
 } from "@/lib/inquiry-validation";
 import {
+  HISTORY_ENTRY_KEY,
+  buildHistoryStateWithEntryId,
+  buildSyncedProductUrl,
   parseSavedCarouselState,
   resolveCarouselIndex,
   resolveTabKeyAction,
 } from "@/lib/carousel-state";
+import { sectors } from "@/data/site-content";
 import { POST } from "@/app/api/inquiry/route";
 
 const VALID_UUID = "11111111-2222-4333-8444-555555555555";
@@ -334,39 +338,138 @@ test("Final UX pass: carousel tab keyboard model keeps focus, selection, wraparo
   assert.deepEqual(resolveTabKeyAction("Tab", 2, 5), { nextIndex: 2, handled: false });
 });
 
-test("Final UX pass: carousel state resolution supports Back restoration, explicit ?product= return, and direct deep links", () => {
+test("Final UX pass: carousel state resolution supports multi-step Back, query sync, Marine deep links, and one-shot focus", () => {
   const slugs = [
     "automation-robotics",
     "solar-energy",
-    "steel-buildings",
+    "prefabricated-steel-structure-units",
     "smart-home-device",
     "floating-houses-and-marine-architecture",
   ];
 
-  // 1. Browser Back after opening Energy restores Energy + scroll + focus
+  // Multi-step sequence 1: /products?product=automation-robotics -> select Energy -> open Solar -> Back
+  assert.equal(
+    buildSyncedProductUrl("/products", "?product=automation-robotics&utm_source=test", "#range", "solar-energy"),
+    "/products?product=solar-energy&utm_source=test#range",
+  );
+  // Bare /products stays bare /products
+  assert.equal(buildSyncedProductUrl("/products", "", "", "solar-energy"), null);
+  // Already-synced query is a no-op
+  assert.equal(buildSyncedProductUrl("/products", "?product=solar-energy", "", "solar-energy"), null);
+
+  // History state builder preserves custom keys and strips Next.js internal keys
+  const sanitizedState = buildHistoryStateWithEntryId(
+    { __NA: true, _N: 1, __PRIVATE_NEXTJS_INTERNALS_TREE: ["tree"], customFlag: "keep" },
+    "entry-1",
+  );
+  assert.deepEqual(sanitizedState, { customFlag: "keep", [HISTORY_ENTRY_KEY]: "entry-1" });
+
+  // Returning to originating entry-1 restores Energy + scroll + focus (even if query were stale)
   const savedEnergy = parseSavedCarouselState(
-    JSON.stringify({ slug: "solar-energy", scrollY: 320, restoreFocus: true }),
+    JSON.stringify({ entryId: "entry-1", slug: "solar-energy", scrollY: 320, restoreFocus: true }),
   );
   assert.deepEqual(
-    resolveCarouselIndex(null, savedEnergy, slugs),
-    { index: 1, source: "saved", restoreScrollY: 320, restoreFocus: true },
+    resolveCarouselIndex({
+      querySlug: "automation-robotics",
+      savedState: savedEnergy,
+      currentEntryId: "entry-1",
+      validSlugs: slugs,
+    }),
+    { index: 1, source: "return", restoreScrollY: 320, restoreFocus: true },
   );
 
-  // 2. Explicit All products link (?product=automation-robotics) takes precedence over stale saved state
+  // Consumed focus or hard reload on the same entry does not steal focus
   assert.deepEqual(
-    resolveCarouselIndex("automation-robotics", savedEnergy, slugs),
+    resolveCarouselIndex({
+      querySlug: "solar-energy",
+      savedState: savedEnergy,
+      currentEntryId: "entry-1",
+      validSlugs: slugs,
+      isReload: true,
+    }),
+    { index: 1, source: "return", restoreScrollY: 320, restoreFocus: false },
+  );
+
+  // Fresh link (new entry-2 or no entryId) with ?product=automation-robotics wins over unrelated stored state and does not steal focus
+  assert.deepEqual(
+    resolveCarouselIndex({
+      querySlug: "automation-robotics",
+      savedState: savedEnergy,
+      currentEntryId: "entry-2",
+      validSlugs: slugs,
+    }),
     { index: 0, source: "query", restoreFocus: false },
   );
 
-  // 3. Direct deep link to Marine works with no saved state
+  // Multi-step sequence 2: Fresh deep link to Marine wins over unrelated stored state
   assert.deepEqual(
-    resolveCarouselIndex("floating-houses-and-marine-architecture", null, slugs),
+    resolveCarouselIndex({
+      querySlug: "floating-houses-and-marine-architecture",
+      savedState: savedEnergy,
+      currentEntryId: null,
+      validSlugs: slugs,
+    }),
     { index: 4, source: "query", restoreFocus: false },
   );
 
-  // 4. Invalid slug falls back safely to index 0
+  // Bare /products on a fresh entry defaults to index 0 without stealing focus
   assert.deepEqual(
-    resolveCarouselIndex("non-existent", null, slugs),
+    resolveCarouselIndex({
+      querySlug: null,
+      savedState: savedEnergy,
+      currentEntryId: "entry-3",
+      validSlugs: slugs,
+    }),
     { index: 0, source: "default", restoreFocus: false },
   );
+
+  // Invalid slug falls back safely to index 0
+  assert.deepEqual(
+    resolveCarouselIndex({
+      querySlug: "non-existent",
+      savedState: null,
+      currentEntryId: null,
+      validSlugs: slugs,
+    }),
+    { index: 0, source: "default", restoreFocus: false },
+  );
+});
+
+test("Navigation & Smart Home copy pass: About methodology links to #process and Smart Home states pending status once", () => {
+  const root = path.resolve(import.meta.dirname, "..");
+  const contentPages = fs.readFileSync(path.join(root, "src/components/pages/ContentPages.tsx"), "utf8");
+  const journey = fs.readFileSync(path.join(root, "src/components/sections/Journey.tsx"), "utf8");
+  const globalsCss = fs.readFileSync(path.join(root, "src/app/globals.css"), "utf8");
+  const contactForm = fs.readFileSync(path.join(root, "src/components/ContactForm.tsx"), "utf8");
+
+  // About -> Home methodology link matches Journey's #process ID and sticky-header scroll margin
+  assert.equal(contentPages.includes("/#journey"), false);
+  assert.match(contentPages, /href="\/#process">See the full methodology on Home<\/Link>/);
+  assert.match(journey, /id="process"/);
+  assert.match(globalsCss, /\[id\] \{ scroll-margin-top: var\(--nav-height\); \}/);
+
+  // Smart Home detail page states pending status once (hero only), with distinct overview, markets, and next step
+  const smartHome = sectors.find((item) => item.slug === "smart-home-device");
+  assert.ok(smartHome, "smart-home-device sector missing");
+  assert.equal(
+    smartHome.earlyUseCase,
+    "Lighting, energy and security controls. Franchise agreements are in progress.",
+  );
+  assert.equal(smartHome.model, "Proposed franchise distribution.");
+  assert.equal(smartHome.decisiveFactLabel, "");
+  assert.equal(smartHome.decisiveFact, "");
+  assert.equal(smartHome.markets, "Residential and commercial buildings.");
+  assert.equal(smartHome.brief, "Tell us where you’d like to offer smart home systems.");
+  assert.equal(smartHome.earlyActionLabel, "Register interest");
+  // Catalogue card and contact form each retain their own single pending notice
+  assert.equal(smartHome.cardSummary, "Franchise agreements are in progress.");
+  assert.match(
+    contactForm,
+    /Franchise agreements are in progress\. Tell us where you’d like to offer smart home systems\./,
+  );
+  // Detail renderer omits the redundant status row when decisiveFact is empty, while other 4 sectors keep theirs
+  assert.match(contentPages, /sector\.decisiveFactLabel && sector\.decisiveFact/);
+  for (const other of sectors.filter((item) => item.slug !== "smart-home-device")) {
+    assert.ok(other.decisiveFactLabel && other.decisiveFact, `Expected decisiveFact on ${other.slug}`);
+  }
 });

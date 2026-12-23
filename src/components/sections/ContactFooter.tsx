@@ -31,7 +31,7 @@ export function ContactFooter({ showCta = false }: { showCta?: boolean }) {
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div>
-            <p>212°F FRANCHISE EGYPT LLC</p>
+            <p>212<sup className="degree-unit">°F</sup> FRANCHISE EGYPT LLC</p>
             <span>THE EXTRA DEGREE</span>
           </div>
           <address>
@@ -50,7 +50,7 @@ export function ContactFooter({ showCta = false }: { showCta?: boolean }) {
             <Link href="/contactus">Contact us</Link>
           </nav>
           <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} 212°F Franchise Egypt</span>
+            <span>© {new Date().getFullYear()} 212<sup className="degree-unit">°F</sup> Franchise Egypt</span>
             <a href="#top"><ArrowUp size={15} strokeWidth={1.8} aria-hidden="true" />Back to top</a>
           </div>
         </div>

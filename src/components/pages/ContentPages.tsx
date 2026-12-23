@@ -14,7 +14,9 @@ import { ProductEdgeNav } from "./ProductEdgeNav";
 import { ProductGallery } from "./ProductGallery";
 import "./editorial-pages.css";
 
-function PageLabel({ number, children }: { number: string; children: React.ReactNode }) {
+const BRAND_DEGREE = <>212<sup className="degree-unit">°F</sup></>;
+
+function PageLabel({ number, children }: { number: React.ReactNode; children: React.ReactNode }) {
   return <p className="ep-label"><span>{number}</span>{children}</p>;
 }
 
@@ -27,7 +29,7 @@ export function ProductsIndexPage() {
     <PageMotion className="ep-page ep-products">
       <ProductCarousel />
       <section className="ep-products-close" data-reveal>
-        <PageLabel number="212°F">THE REGIONAL PLATFORM</PageLabel>
+        <PageLabel number={BRAND_DEGREE}>THE REGIONAL PLATFORM</PageLabel>
         <p>The product is the starting point. We help put the right distribution, technical support, and project relationships around it.</p>
         <Link className="ep-plain-button" href="/contactus#enquiry">
           <span>Discuss a product area</span>
@@ -99,10 +101,12 @@ export function ProductPage({ sector }: { sector: Sector }) {
               <dt>Partnership model</dt>
               <dd>{sector.model}</dd>
             </div>
-            <div>
-              <dt>{sector.decisiveFactLabel}</dt>
-              <dd>{sector.decisiveFact}</dd>
-            </div>
+            {sector.decisiveFactLabel && sector.decisiveFact && (
+              <div>
+                <dt>{sector.decisiveFactLabel}</dt>
+                <dd>{sector.decisiveFact}</dd>
+              </div>
+            )}
             <div>
               <dt>Target markets</dt>
               <dd>
@@ -163,7 +167,7 @@ export function AboutPage() {
         />
         <div className="ep-about-hero-shade" />
         <div className="ep-about-hero-copy">
-          <PageLabel number="212°F">ABOUT US</PageLabel>
+          <PageLabel number={BRAND_DEGREE}>ABOUT US</PageLabel>
           <h1>Where Ideas<br />Meet <em>Markets.</em></h1>
           <p>We help international manufacturers, product owners, and innovators establish distribution and commercial presence across the Gulf Region and North Africa.</p>
           <div className="ep-about-hero-links">
@@ -199,7 +203,7 @@ export function AboutPage() {
       </section>
 
       <section className="ep-about-threshold" data-reveal>
-        <PageLabel number="02">WHY 212°F</PageLabel>
+        <PageLabel number="02">WHY {BRAND_DEGREE}</PageLabel>
         <div className="ep-about-threshold-grid">
           <strong>211°</strong>
           <p>One degree turns hot water into steam. Our work is that final commercial step between a ready product and an active regional market.</p>
@@ -249,7 +253,7 @@ export function AboutPage() {
         <div className="ep-about-phases" data-reveal>
           <div className="ep-about-phases-head">
             <span>SIX-PHASE DELIVERY</span>
-            <Link href="/#journey">See the full methodology on Home</Link>
+            <Link href="/#process">See the full methodology on Home</Link>
           </div>
           <ol className="ep-about-phases-list">
             {sixPhases.map((phase, index) => (
@@ -290,7 +294,7 @@ export function ContactPage() {
         <Image src="/images/legacy/business-partnership.jpg" alt="Two business partners shaking hands" fill loading="eager" sizes="100vw" />
         <div className="ep-contact-hero-shade" />
         <div className="ep-contact-hero-inner">
-          <PageLabel number="212°F">CONTACT US</PageLabel>
+          <PageLabel number={BRAND_DEGREE}>CONTACT US</PageLabel>
           <h1>Let’s start a<br /><em>conversation.</em></h1>
           <p>Tell us what you are building and where you want to take it. We’ll help find the next step.</p>
           <div className="ep-contact-quick-actions">

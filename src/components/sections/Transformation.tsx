@@ -62,7 +62,7 @@ export function Transformation() {
 
         <div className="threshold-board" aria-label="The change from 211 to 212 degrees Fahrenheit">
           <div className="threshold-side threshold-before">
-            <span>211°F</span>
+            <span>211<sup className="degree-unit">°F</sup></span>
             <small>HEAT · POTENTIAL</small>
           </div>
 
@@ -76,7 +76,7 @@ export function Transformation() {
           </div>
 
           <div className="threshold-side threshold-after">
-            <span>212°F</span>
+            <span>212<sup className="degree-unit">°F</sup></span>
             <small>STEAM · MOVEMENT</small>
           </div>
         </div>

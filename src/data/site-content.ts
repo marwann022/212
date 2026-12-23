@@ -330,10 +330,10 @@ export const sectors: Sector[] = [
     earlyActionLabel: "Register interest",
     overview: "Smart-home and building-automation systems covering lighting, energy management, and security.",
     detail: "Our upcoming franchise covers advanced smart-home and building-automation systems. Franchise agreements are in progress. Tell us where you’d like to offer smart home systems.",
-    model: "Franchise agreements are in progress",
-    decisiveFactLabel: "Commercial status",
-    decisiveFact: "Franchise agreements are in progress. Tell us where you’d like to offer smart home systems.",
-    markets: "Target markets: residential and commercial buildings across regional markets (pending completion of franchise agreements).",
+    model: "Proposed franchise distribution.",
+    decisiveFactLabel: "",
+    decisiveFact: "",
+    markets: "Residential and commercial buildings.",
     marketsNote: "",
     specGroups: [
       {
@@ -352,7 +352,7 @@ export const sectors: Sector[] = [
       { title: "Energy management", description: "Monitoring and optimizing power use." },
       { title: "Advanced security", description: "Smart locks, cameras, and remote access." },
     ],
-    brief: "Franchise agreements are in progress. Tell us where you’d like to offer smart home systems.",
+    brief: "Tell us where you’d like to offer smart home systems.",
     briefPlaceholder: "Tell us your country, distribution or project interest, and whether you are looking for residential or commercial systems…",
     images: [
       { src: legacy("pexels-photo-16423104-scaled"), alt: "Person using a smart home control panel" },

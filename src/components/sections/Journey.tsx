@@ -58,6 +58,38 @@ export function Journey() {
             .to(previous, { autoAlpha: 0, y: -46, duration: 0.28 }, at)
             .to(step, { autoAlpha: 1, y: 0, duration: 0.38 }, at + 0.12);
         });
+
+        // If the page landed on /#process while Transformation above was pinning,
+        // align once to this trigger's start (below the sticky header) without timed overrides.
+        if (window.location.hash === "#process") {
+          let userInteracted = false;
+          const markInteracted = () => {
+            userInteracted = true;
+            window.removeEventListener("wheel", markInteracted);
+            window.removeEventListener("touchstart", markInteracted);
+            window.removeEventListener("pointerdown", markInteracted);
+            window.removeEventListener("keydown", markInteracted);
+            ScrollTrigger.removeEventListener("refresh", alignToProcess);
+          };
+          const alignToProcess = () => {
+            if (userInteracted || window.location.hash !== "#process") return;
+            const st = triggerRef.current;
+            if (st) {
+              window.scrollTo({ top: st.start, behavior: "instant" as ScrollBehavior });
+            }
+          };
+
+          window.addEventListener("wheel", markInteracted, { passive: true, once: true });
+          window.addEventListener("touchstart", markInteracted, { passive: true, once: true });
+          window.addEventListener("pointerdown", markInteracted, { passive: true, once: true });
+          window.addEventListener("keydown", markInteracted, { once: true });
+          ScrollTrigger.addEventListener("refresh", alignToProcess);
+          alignToProcess();
+
+          return () => {
+            markInteracted();
+          };
+        }
       });
 
       return () => {
