@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { SiteLoader } from "@/components/layout/SiteLoader";
 import { shareMetadata, siteUrl } from "@/data/share-metadata";
 import "./globals.css";
 
@@ -25,8 +26,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={plusJakartaSans.variable}>
-      <body>{children}</body>
+    <html lang="en" className={plusJakartaSans.variable} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("212-intro-loader-v3")==="1"||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){document.documentElement.dataset.introSeen="1";}}catch(e){}`,
+          }}
+        />
+      </head>
+      <body>
+        <SiteLoader />
+        {children}
+      </body>
     </html>
   );
 }

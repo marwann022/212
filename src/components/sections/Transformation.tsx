@@ -45,6 +45,75 @@ export function Transformation() {
           .from(".threshold-outcome", { y: 20, stagger: 0.08, ease: "power3.out" }, 0.42);
       });
 
+      media.add("(max-width: 1000px) and (prefers-reduced-motion: no-preference)", () => {
+        const state = { value: 211 };
+
+        // Start with the 211->212 readout centered in the stage and story info tucked below.
+        gsap.set(".threshold-board", { yPercent: 26 });
+        gsap.set(".threshold-footer", { opacity: 0, y: 34 });
+        gsap.set(".threshold-outcome", { opacity: 0, y: 22 });
+        gsap.set(".threshold-after", { opacity: 0.26, xPercent: 0 });
+        gsap.set(".threshold-before", { opacity: 0.72, xPercent: 0 });
+
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: root.current,
+            start: () => `top ${window.innerWidth <= 650 ? 72 : 84}px`,
+            end: "+=230%",
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.55,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        // Stage 1 (0 -> 0.34): Heat climbs 211.0 -> 212°F while centered in view.
+        timeline
+          .to(".threshold-meter-fill", { scaleX: 1, duration: 0.34, ease: "none" }, 0)
+          .to(
+            state,
+            {
+              value: 212,
+              duration: 0.34,
+              ease: "none",
+              onUpdate: () => {
+                const reached = state.value > 211.96;
+                if (degree.current) degree.current.textContent = reached ? "212" : state.value.toFixed(1);
+                setBoiling((prev) => (prev === reached ? prev : reached));
+              },
+            },
+            0,
+          )
+          .to(".threshold-before", { opacity: 0.24, duration: 0.26, ease: "power2.inOut" }, 0.08)
+          .to(".threshold-after", { opacity: 1, duration: 0.26, ease: "power2.inOut" }, 0.1)
+
+          // Stage 2 (0.34 -> 0.48): 212°F locks at the top-center anchor while the headline glides up.
+          .to(".threshold-board", { yPercent: 0, duration: 0.16, ease: "power2.inOut" }, 0.34)
+          .to(".threshold-footer", { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, 0.4)
+
+          // Stage 3 (0.56 -> 0.90): Reveal the three boiling-point pillars sequentially from below.
+          .to(
+            ".threshold-outcome",
+            { opacity: 1, y: 0, duration: 0.14, stagger: 0.12, ease: "power2.out" },
+            0.56,
+          )
+          .to(".threshold-scroll-cue", { opacity: 0, duration: 0.1, ease: "power1.out" }, 0.84)
+
+          // Stage 4 (0.90 -> 1.00): Brief reading pause before unpinning to the rest of the page.
+          .to({}, { duration: 0.12 }, 0.9);
+      });
+
+      media.add("(prefers-reduced-motion: reduce)", () => {
+        if (degree.current) degree.current.textContent = "212";
+        setBoiling(true);
+        gsap.set(".threshold-meter-fill", { scaleX: 1 });
+        gsap.set(".threshold-before", { opacity: 0.32 });
+        gsap.set(".threshold-after", { opacity: 1 });
+        gsap.set(".threshold-board", { yPercent: 0 });
+        gsap.set(".threshold-footer, .threshold-outcome", { opacity: 1, y: 0 });
+      });
+
       return () => media.revert();
     },
     { scope: root },
@@ -70,9 +139,6 @@ export function Transformation() {
             <p>{boiling ? "BOILING POINT" : "THRESHOLD"}</p>
             <div className="threshold-readout"><span ref={degree}>{boiling ? "212" : "211.0"}</span><sup>°F</sup></div>
             <div className="threshold-meter" aria-hidden="true"><i className="threshold-meter-fill" /><b /></div>
-            <button type="button" aria-pressed={boiling} onClick={() => setBoiling((value) => !value)}>
-              <span>{boiling ? "Reset the temperature" : "Press to add the extra degree"}</span><b>{boiling ? "212°" : "+1°"}</b>
-            </button>
           </div>
 
           <div className="threshold-side threshold-after">
@@ -89,6 +155,10 @@ export function Transformation() {
             <div className="threshold-outcome"><span>03</span><strong>Execution</strong><p>Convert the opportunity into measurable movement.</p></div>
           </div>
         </div>
+
+        <p className="threshold-scroll-cue" aria-hidden="true">
+          <span>{boiling ? "KEEP SCROLLING" : "SCROLL TO REACH 212°F"}</span>
+        </p>
       </div>
     </section>
   );
