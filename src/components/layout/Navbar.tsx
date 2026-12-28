@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Link, useSite } from "@/components/layout/Locale";
-import { ChevronDown, Menu, MessageCircle, X } from "lucide-react";
+import { ChevronDown, Globe, Menu, MessageCircle, X } from "lucide-react";
 import { basePath, localPath } from "@/lib/locale";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -202,7 +202,8 @@ export function Navbar() {
               event.currentTarget.href = url.href;
             }}
           >
-            {ar ? "English" : "العربية"}
+            <Globe size={18} strokeWidth={1.7} aria-hidden="true" />
+            <span>{ar ? "English" : "العربية"}</span>
           </a>
           <Link className="nav-cta" href="/contactus" aria-current={pathname === "/contactus" ? "page" : undefined} onClick={() => setProductsOpen(false)}>
             {ar ? "تواصل معنا" : "Contact Us"} <MessageCircle size={16} strokeWidth={1.8} aria-hidden="true" />

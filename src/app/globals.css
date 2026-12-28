@@ -471,7 +471,7 @@ html[data-intro-seen="1"] .site-loader {
 .section-index { align-items: center; display: flex; font-size: 11px; font-weight: 800; gap: 14px; letter-spacing: .2em; margin: 0; }
 .section-index span { color: var(--red); font-variant-numeric: tabular-nums; letter-spacing: .08em; }
 
-.transformation { background: #101f35; color: white; height: calc(100svh - var(--nav-height)); min-height: 540px; overflow: hidden; position: relative; }
+.transformation { font-family: var(--font-jakarta), sans-serif; background: #101f35; color: white; height: calc(100svh - var(--nav-height)); min-height: 540px; overflow: hidden; position: relative; }
 .threshold-grid { background-image: linear-gradient(to right, rgba(255,255,255,.055) 1px, transparent 1px); background-size: calc(100% / 12) 100%; inset: 0; pointer-events: none; position: absolute; }
 .threshold-stage { display: grid; grid-template-rows: auto 1fr auto; height: 100%; margin-inline: auto; max-width: var(--container-max); padding: min(3.5vh, 42px) var(--container-pad); position: relative; width: 100%; }
 .threshold-header { align-items: center; display: flex; justify-content: space-between; position: relative; z-index: 2; }
@@ -484,10 +484,10 @@ html[data-intro-seen="1"] .site-loader {
 .threshold-side small { color: rgba(255,255,255,.72); font-size: 11px; font-weight: 800; letter-spacing: .16em; overflow-wrap: break-word; }
 .threshold-after { align-items: flex-end; color: #ff4f54; opacity: .2; transform: translateX(calc(8% * var(--flow))); }
 .threshold-after small { color: #ff7478; }
-.threshold-core { border-inline-start: 1px solid rgba(255,255,255,.14); border-inline-end: 1px solid rgba(255,255,255,.14); min-width: 0; padding: 0 min(3.5vw, 56px); }
+.threshold-core { container-type: inline-size; border-inline-start: 1px solid rgba(255,255,255,.14); border-inline-end: 1px solid rgba(255,255,255,.14); min-width: 0; padding: 0 min(3.5vw, 56px); }
 .threshold-core > p { color: #ff5d61; font-size: 11px; font-weight: 800; letter-spacing: .18em; margin: 0 0 14px; text-align: center; }
 .threshold-readout { align-items: flex-start; display: flex; justify-content: center; white-space: nowrap; }
-.threshold-readout span { font-size: min(11vw, 178px); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -.04em; line-height: .8; }
+.threshold-readout span { font-size: min(11vw, 178px, 34cqi); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -.04em; line-height: .8; }
 .threshold-readout sup { color: #ff5d61; font-size: min(2vw, 30px); font-weight: 700; margin-left: 9px; }
 .threshold-meter { background: rgba(255,255,255,.14); height: 3px; margin-top: 28px; position: relative; }
 .threshold-meter i { background: var(--red); inset: 0; position: absolute; transform: scaleX(.04); transform-origin: var(--origin-start); }
@@ -827,7 +827,7 @@ html[data-intro-seen="1"] .site-loader {
   .threshold-side > span { font-size: clamp(28px, 6.2vw, 52px); }
   .threshold-after { align-items: flex-end; opacity: .26; text-align: end; transform: none !important; }
   .threshold-core { padding: 0 24px; }
-  .threshold-readout span { font-size: clamp(56px, 12vw, 112px); }
+  .threshold-readout span { font-size: min(clamp(56px, 12vw, 112px), 34cqi); }
   .threshold-footer { gap: 20px; grid-template-columns: 1fr; padding-top: 16px; }
   .threshold-outcomes { max-width: 760px; }
   .threshold-scroll-cue { align-items: center; color: rgba(255,255,255,.52); display: flex; font-size: 10px; font-weight: 800; justify-content: center; letter-spacing: .2em; margin: 8px 0 0; text-transform: uppercase; }
