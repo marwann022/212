@@ -72,7 +72,7 @@ export function Pillars() {
   return (
     <section ref={root} id="opportunities" className="build-section" aria-labelledby="pillars-title">
       <header className="build-intro">
-        <p className="section-index"><span>02</span> WHAT WE BUILD</p>
+        <p className="section-index"><span className="tabular-nums">02</span> WHAT WE BUILD</p>
         <h2 id="pillars-title">Three disciplines.<br />One direction: <em>forward.</em></h2>
         <p>We do not hand over recommendations. We stay close enough to the work to help create the outcome.</p>
       </header>

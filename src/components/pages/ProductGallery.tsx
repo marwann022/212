@@ -36,7 +36,7 @@ export function ProductGallery({ title, images }: { title: string; images: Produ
     <section id="product-gallery" className="ep-detail-gallery" aria-label={`${title} image gallery`}>
       <div className="ep-gallery-heading">
         <div>
-          <p className="ep-label"><span>02</span>VISUALS &amp; GALLERY</p>
+          <p className="ep-label"><span className="tabular-nums">02</span>VISUALS &amp; GALLERY</p>
           <h2>In pictures.</h2>
         </div>
         <p>{images.length} visuals — photographs, diagrams, and concept views labelled below.</p>

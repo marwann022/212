@@ -194,7 +194,7 @@ export function Navbar() {
           ))}
           <div className={`mobile-products ${inProducts ? "is-active" : ""}`}>
             <div className="mobile-products-row">
-              <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} onClick={closeMenu}><span>03</span>Products</Link>
+              <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} onClick={closeMenu}><span className="tabular-nums">03</span>Products</Link>
               <button
                 ref={mobileProductsBtn}
                 type="button"

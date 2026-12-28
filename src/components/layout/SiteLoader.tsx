@@ -232,7 +232,7 @@ export function SiteLoader() {
                   {isBoiling ? "BOILING POINT" : "HEATING UP"}
                 </span>
                 <div className="site-loader-readout">
-                  <span ref={degreeRef}>200.0</span>
+                  <span ref={degreeRef} className="tabular-nums">200.0</span>
                   <sup className="degree-unit">°F</sup>
                 </div>
                 <span className="site-loader-substate">

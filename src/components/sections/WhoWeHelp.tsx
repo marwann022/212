@@ -54,7 +54,7 @@ export function WhoWeHelp() {
     <section ref={root} className="who-we-help" aria-labelledby="partners-title">
       <div className="who-we-help-inner">
         <header className="editorial-intro" data-section="03">
-          <p className="section-index"><span>03</span> WHO WE HELP</p>
+          <p className="section-index"><span className="tabular-nums">03</span> WHO WE HELP</p>
           <h2 id="partners-title">Built for people<br /><em>ready to move.</em></h2>
           <p className="who-we-help-intro">A regional platform for the people building what comes next—not another directory of listings.</p>
         </header>
