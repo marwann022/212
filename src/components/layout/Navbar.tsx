@@ -41,10 +41,20 @@ export function Navbar() {
     const desktop = window.matchMedia("(min-width: 1001px)");
     const overflow = document.body.style.overflow;
 
-    // Make background landmarks inert while the mobile navigation drawer is open.
-    const backgroundNodes = Array.from(document.body.children).filter(
-      (node): node is HTMLElement => node instanceof HTMLElement && node !== headerRef.current,
-    );
+    // Make background landmarks inert while the mobile navigation drawer is open
+    // without ever marking the header or an ancestor wrapper (e.g. <main> on Home) inert.
+    const backgroundNodes: HTMLElement[] = [];
+    let current: HTMLElement | null = headerRef.current;
+    while (current && current !== document.body) {
+      const parent: HTMLElement | null = current.parentElement;
+      if (!parent) break;
+      for (const sibling of Array.from(parent.children)) {
+        if (sibling instanceof HTMLElement && sibling !== current) {
+          backgroundNodes.push(sibling);
+        }
+      }
+      current = parent;
+    }
     const previousInert = backgroundNodes.map((node) => node.inert);
     backgroundNodes.forEach((node) => { node.inert = true; });
 
