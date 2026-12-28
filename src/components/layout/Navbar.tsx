@@ -2,21 +2,31 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Menu, MessageCircle, X } from "lucide-react";
+import { ChevronDown, Globe, Menu, MessageCircle, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/layout/LanguageContext";
 import { products } from "@/data/products";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/about-us", label: "About Us" },
+  { href: "/", label: "Home", labelAr: "الرئيسية" },
+  { href: "/about-us", label: "About Us", labelAr: "من نحن" },
 ];
+
+const productTitlesAr: Record<string, string> = {
+  "automation-robotics": "الأتمتة والروبوتات",
+  "solar-energy": "الطاقة الشمسية",
+  "prefabricated-steel-structure-units": "المباني المعدنية مسبقة التجهيز",
+  "smart-home-device": "أنظمة المنزل الذكي",
+  "floating-houses-and-marine-architecture": "المنازل العائمة والعمارة البحرية",
+};
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function Navbar() {
   const pathname = usePathname();
+  const { isAr, toggleLang } = useLanguage();
   const [open, setOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -136,17 +146,21 @@ export function Navbar() {
 
   const hasDarkHero = pathname === "/" || pathname === "/about-us";
   const overHero = hasDarkHero && !scrolled && !open && !productsOpen;
+  const langToggleLabel = isAr ? "EN" : "عربي";
+  const langToggleAria = isAr ? "Switch language to English" : "التبديل إلى اللغة العربية";
 
   return (
     <header ref={headerRef} className={`site-header ${scrolled ? "is-scrolled" : ""} ${overHero ? "is-over-hero" : ""}`}>
       <div className="site-header-inner">
-        <Link href="/" className="brand-mark" aria-label="212°F Franchise Egypt home" onClick={closeMenu}>
+        <Link href="/" className="brand-mark" aria-label={isAr ? "212°F فرنشايز مصر - الرئيسية" : "212°F Franchise Egypt home"} onClick={closeMenu}>
           <Image src="/images/brand/212-logo.png" alt="212°F Franchise Egypt" width={2048} height={1443} priority />
         </Link>
 
-        <nav className="desktop-nav" aria-label="Primary navigation">
+        <nav className="desktop-nav" aria-label={isAr ? "التنقل الرئيسي" : "Primary navigation"}>
           {links.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setProductsOpen(false)}>{link.label}</Link>
+            <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setProductsOpen(false)}>
+              {isAr ? link.labelAr : link.label}
+            </Link>
           ))}
           <div
             className={`nav-products ${inProducts ? "is-active" : ""}`}
@@ -159,11 +173,13 @@ export function Navbar() {
               }
             }}
           >
-            <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} onClick={() => setProductsOpen(false)}>Products</Link>
+            <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} onClick={() => setProductsOpen(false)}>
+              {isAr ? "المنتجات" : "Products"}
+            </Link>
             <button
               ref={desktopProductsBtn}
               type="button"
-              aria-label={productsOpen ? "Hide product pages" : "Show product pages"}
+              aria-label={productsOpen ? (isAr ? "إخفاء صفحات المنتجات" : "Hide product pages") : (isAr ? "عرض صفحات المنتجات" : "Show product pages")}
               aria-expanded={productsOpen}
               aria-controls="desktop-products-menu"
               onClick={() => setProductsOpen((value) => !value)}
@@ -171,44 +187,63 @@ export function Navbar() {
               <ChevronDown size={17} strokeWidth={2} aria-hidden="true" />
             </button>
             <div id="desktop-products-menu" className={`nav-products-menu ${productsOpen ? "is-open" : ""}`} inert={!productsOpen}>
-              <p>Explore the product areas</p>
-              {products.map((product, index) => <Link key={product.slug} href={`/products/${product.slug}`} aria-current={pathname === `/products/${product.slug}` ? "page" : undefined} onClick={() => setProductsOpen(false)}><span>0{index + 1}</span>{product.title}</Link>)}
+              <p>{isAr ? "تصفّح قطاعات المنتجات" : "Explore the product areas"}</p>
+              {products.map((product, index) => (
+                <Link key={product.slug} href={`/products/${product.slug}`} aria-current={pathname === `/products/${product.slug}` ? "page" : undefined} onClick={() => setProductsOpen(false)}>
+                  <span className="tabular-nums">0{index + 1}</span>
+                  {isAr ? (productTitlesAr[product.slug] ?? product.title) : product.title}
+                </Link>
+              ))}
             </div>
           </div>
         </nav>
 
-        <Link className="nav-cta" href="/contactus" aria-current={pathname === "/contactus" ? "page" : undefined} onClick={() => setProductsOpen(false)}>
-          Contact Us <MessageCircle size={16} strokeWidth={1.8} aria-hidden="true" />
-        </Link>
+        <div className="nav-actions-right">
+          <button
+            type="button"
+            className="lang-toggle"
+            aria-label={langToggleAria}
+            onClick={toggleLang}
+          >
+            <Globe size={14} strokeWidth={2} aria-hidden="true" />
+            <span>{langToggleLabel}</span>
+          </button>
 
-        <button
-          ref={toggle}
-          className={`menu-trigger ${open ? "is-open" : ""}`}
-          type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => { setOpen((value) => !value); setProductsOpen(false); }}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
+          <Link className="nav-cta" href="/contactus" aria-current={pathname === "/contactus" ? "page" : undefined} onClick={() => setProductsOpen(false)}>
+            {isAr ? "تواصل معنا" : "Contact Us"} <MessageCircle size={16} strokeWidth={1.8} aria-hidden="true" />
+          </Link>
+
+          <button
+            ref={toggle}
+            className={`menu-trigger ${open ? "is-open" : ""}`}
+            type="button"
+            aria-label={open ? (isAr ? "إغلاق القائمة" : "Close menu") : (isAr ? "فتح القائمة" : "Open menu")}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => { setOpen((value) => !value); setProductsOpen(false); }}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </div>
 
       <div ref={mobilePanel} id="mobile-menu" className={`mobile-panel ${open ? "is-open" : ""}`} inert={!open}>
-        <p>FRANCHISE EGYPT</p>
-        <nav aria-label="Mobile navigation">
+        <p>{isAr ? "فرنشايز مصر" : "FRANCHISE EGYPT"}</p>
+        <nav aria-label={isAr ? "قائمة الموبايل" : "Mobile navigation"}>
           {links.map((link, index) => (
             <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={closeMenu}>
-              <span>0{index + 1}</span>{link.label}
+              <span className="tabular-nums">0{index + 1}</span>{isAr ? link.labelAr : link.label}
             </Link>
           ))}
           <div className={`mobile-products ${inProducts ? "is-active" : ""}`}>
             <div className="mobile-products-row">
-              <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} onClick={closeMenu}><span className="tabular-nums">03</span>Products</Link>
+              <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} onClick={closeMenu}>
+                <span className="tabular-nums">03</span>{isAr ? "المنتجات" : "Products"}
+              </Link>
               <button
                 ref={mobileProductsBtn}
                 type="button"
-                aria-label={productsOpen ? "Hide product pages" : "Show product pages"}
+                aria-label={productsOpen ? (isAr ? "إخفاء صفحات المنتجات" : "Hide product pages") : (isAr ? "عرض صفحات المنتجات" : "Show product pages")}
                 aria-expanded={productsOpen}
                 aria-controls="mobile-products-menu"
                 onClick={() => setProductsOpen((value) => !value)}
@@ -216,9 +251,19 @@ export function Navbar() {
                 <ChevronDown size={22} aria-hidden="true" />
               </button>
             </div>
-            <div id="mobile-products-menu" className={`mobile-products-menu ${productsOpen ? "is-open" : ""}`} inert={!productsOpen}>{products.map((product, index) => <Link key={product.slug} href={`/products/${product.slug}`} aria-current={pathname === `/products/${product.slug}` ? "page" : undefined} onClick={closeMenu}><span>0{index + 1}</span>{product.title}</Link>)}</div>
+            <div id="mobile-products-menu" className={`mobile-products-menu ${productsOpen ? "is-open" : ""}`} inert={!productsOpen}>
+              {products.map((product, index) => (
+                <Link key={product.slug} href={`/products/${product.slug}`} aria-current={pathname === `/products/${product.slug}` ? "page" : undefined} onClick={closeMenu}>
+                  <span className="tabular-nums">0{index + 1}</span>
+                  {isAr ? (productTitlesAr[product.slug] ?? product.title) : product.title}
+                </Link>
+              ))}
+            </div>
           </div>
-          <Link href="/contactus" aria-current={pathname === "/contactus" ? "page" : undefined} onClick={closeMenu}><span aria-hidden="true"><MessageCircle size={18} strokeWidth={1.8} /></span>Contact Us</Link>
+          <Link href="/contactus" aria-current={pathname === "/contactus" ? "page" : undefined} onClick={closeMenu}>
+            <span aria-hidden="true"><MessageCircle size={18} strokeWidth={1.8} /></span>
+            {isAr ? "تواصل معنا" : "Contact Us"}
+          </Link>
         </nav>
       </div>
     </header>
