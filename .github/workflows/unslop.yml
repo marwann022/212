@@ -1,0 +1,22 @@
+name: Unslop UI & Design Craft Linter
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unslop:
+    name: Unslop Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unslop — Anti-AI-Slop UI & Design Craft Linter
+        uses: avivgerz-hue/unslop@v2.1.2
