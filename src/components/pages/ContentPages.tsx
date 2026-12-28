@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Link } from "@/components/layout/Locale";
-import { ArrowRight, ChevronLeft, ChevronRight, Eye, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ViewTransition } from "react";
 import { ContactEnquiryPanel } from "@/components/ContactForm";
 import { productsFor } from "@/data/localized-products";
@@ -19,10 +19,6 @@ const BRAND_DEGREE = <bdi dir="ltr">212<sup className="degree-unit">°F</sup></b
 
 function PageLabel({ number, children }: { number: React.ReactNode; children: React.ReactNode }) {
   return <p className="ep-label"><span>{number}</span>{children}</p>;
-}
-
-function ProductLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link className="ep-text-link" href={href}>{children}<Eye size={19} strokeWidth={1.7} aria-hidden="true" /></Link>;
 }
 
 export function ProductsIndexPage({ ar = false }: { ar?: boolean }) {
@@ -59,7 +55,10 @@ export function ProductPage({ sector, ar = false }: { sector: Sector; ar?: boole
         </ViewTransition>
         <div className="ep-detail-shade" />
         <div className="ep-detail-hero-top">
-          <Link href={`/products?product=${sector.slug}`}>{ar ? "كل المنتجات" : "All products"}</Link>
+          <Link className="ep-detail-back" href={`/products?product=${sector.slug}`}>
+            <ArrowLeft size={20} aria-hidden="true" />
+            <span>{ar ? "كل المنتجات" : "All products"}</span>
+          </Link>
           <nav className="ep-detail-product-nav" aria-label={ar ? "تصفّح المنتجات" : "Browse products"}>
             <Link href={`/products/${previous.slug}`} aria-label={ar ? `المنتج السابق، ${previous.title}` : `Previous product: ${previous.title}`} title={previous.title}>
               <ChevronLeft size={22} aria-hidden="true" />
@@ -142,15 +141,24 @@ export function ProductPage({ sector, ar = false }: { sector: Sector; ar?: boole
         </div>
       </section>
 
-      <section className="ep-detail-related">
+      <section className="ep-detail-related" id="related-products">
         <PageLabel number="04">{ar ? "مجالات أخرى" : "OTHER PRODUCT AREAS"}</PageLabel>
-        <div>
+        <nav aria-label={ar ? "مجالات أخرى" : "Other product areas"}>
           {related.map((item) => (
-            <ProductLink key={item.slug} href={`/products/${item.slug}`}>
-              {item.shortTitle}
-            </ProductLink>
+            <Link key={item.slug} href={`/products/${item.slug}`} className="ep-related-link" aria-label={item.shortTitle}>
+              <span className="ep-related-photo">
+                <Image
+                  src={item.images[0].src}
+                  alt={item.images[0].alt}
+                  fill
+                  sizes="(max-width: 600px) 96px, (max-width: 1000px) 44vw, (max-width: 1440px) 22vw, 310px"
+                />
+              </span>
+              <span>{item.shortTitle}</span>
+              <ArrowUpRight size={20} aria-hidden="true" />
+            </Link>
           ))}
-        </div>
+        </nav>
       </section>
     </PageMotion>
   );

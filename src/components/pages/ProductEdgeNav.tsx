@@ -11,32 +11,33 @@ interface AdjacentProduct {
 
 export function ProductEdgeNav({ previous, next }: { previous: AdjacentProduct; next: AdjacentProduct }) {
   const { ar } = useSite();
-  const [galleryInView, setGalleryInView] = useState(false);
+  const [hideEdges, setHideEdges] = useState(false);
 
   useEffect(() => {
-    const gallery = document.getElementById("product-gallery");
-    if (!gallery || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setGalleryInView(entries.some((entry) => entry.isIntersecting));
-      },
-      { threshold: 0.12 },
-    );
-    observer.observe(gallery);
+    if (!("IntersectionObserver" in window)) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setHideEdges(visible.size > 0);
+    });
+    document.querySelectorAll("#product-gallery, #related-products").forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [previous.slug, next.slug]);
 
   return (
     <nav
-      className={`ep-detail-edge-nav${galleryInView ? " is-hidden" : ""}`}
+      className={`ep-detail-edge-nav${hideEdges ? " is-hidden" : ""}`}
       aria-label={ar ? "تصفّح المنتج السابق والتالي" : "Explore adjacent products"}
-      aria-hidden={galleryInView || undefined}
-      inert={galleryInView}
+      aria-hidden={hideEdges || undefined}
+      inert={hideEdges}
     >
       <Link
         className="ep-detail-edge-link is-previous"
         href={`/products/${previous.slug}`}
-        tabIndex={galleryInView ? -1 : 0}
+        tabIndex={hideEdges ? -1 : 0}
         aria-label={ar ? `المنتج السابق، ${previous.title}` : `Previous product: ${previous.title}`}
       >
         <ChevronLeft size={21} aria-hidden="true" />
@@ -48,7 +49,7 @@ export function ProductEdgeNav({ previous, next }: { previous: AdjacentProduct; 
       <Link
         className="ep-detail-edge-link is-next"
         href={`/products/${next.slug}`}
-        tabIndex={galleryInView ? -1 : 0}
+        tabIndex={hideEdges ? -1 : 0}
         aria-label={ar ? `المنتج التالي، ${next.title}` : `Next product: ${next.title}`}
       >
         <span>
