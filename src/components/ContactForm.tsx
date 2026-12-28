@@ -222,9 +222,10 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
         </div>
       )}
 
-      <label>
+      <label htmlFor={`${idPrefix}-name`}>
         Name
         <input
+          id={`${idPrefix}-name`}
           name="name"
           autoComplete="name"
           required
@@ -241,9 +242,10 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
         )}
       </label>
 
-      <label>
+      <label htmlFor={`${idPrefix}-phone`}>
         Contact number
         <input
+          id={`${idPrefix}-phone`}
           name="phone"
           type="tel"
           autoComplete="tel"
@@ -261,9 +263,10 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
         )}
       </label>
 
-      <label>
+      <label htmlFor={`${idPrefix}-email`}>
         Email
         <input
+          id={`${idPrefix}-email`}
           name="email"
           type="email"
           autoComplete="email"
@@ -281,9 +284,10 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
         )}
       </label>
 
-      <label>
+      <label htmlFor={`${idPrefix}-company`}>
         Company (optional)
         <input
+          id={`${idPrefix}-company`}
           name="company"
           autoComplete="organization"
           maxLength={160}
@@ -299,9 +303,10 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
         )}
       </label>
 
-      <label className="form-description">
+      <label className="form-description" htmlFor={`${idPrefix}-description`}>
         Description
         <textarea
+          id={`${idPrefix}-description`}
           name="description"
           rows={4}
           required
@@ -320,9 +325,9 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
       </label>
 
       <div className="form-honeypot" aria-hidden="true">
-        <label>
+        <label htmlFor={`${idPrefix}-website`}>
           Leave this empty
-          <input name="website" tabIndex={-1} autoComplete="off" />
+          <input id={`${idPrefix}-website`} name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
 
@@ -371,7 +376,7 @@ function ContactEnquiryPanelInner() {
 
   return (
     <section className="ep-contact-form-panel" id="enquiry" aria-labelledby="enquiry-heading" tabIndex={-1}>
-      <p className="ep-label"><span>02</span>{isSmartHome ? "REGISTER INTEREST" : "SEND A BRIEF"}</p>
+      <p className="ep-label"><span className="tabular-nums">02</span>{isSmartHome ? "REGISTER INTEREST" : "SEND A BRIEF"}</p>
       <h2 id="enquiry-heading">{isSmartHome ? "Register interest." : "Send a brief."}</h2>
       <p>
         {isSmartHome
@@ -388,7 +393,7 @@ export function ContactEnquiryPanel() {
     <Suspense
       fallback={
         <section className="ep-contact-form-panel" id="enquiry" aria-labelledby="enquiry-heading" tabIndex={-1}>
-          <p className="ep-label"><span>02</span>SEND A BRIEF</p>
+          <p className="ep-label"><span className="tabular-nums">02</span>SEND A BRIEF</p>
           <h2 id="enquiry-heading">Send a brief.</h2>
           <p>Tell us about your project. Our team will review your brief and follow up by email or phone.</p>
           <ContactForm includeProduct />

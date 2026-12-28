@@ -125,7 +125,7 @@ export function Transformation() {
 
       <div className="threshold-stage">
         <header className="threshold-header">
-          <p className="section-index"><span>01</span> THE EXTRA DEGREE</p>
+          <p className="section-index"><span className="tabular-nums">01</span> THE EXTRA DEGREE</p>
           <p>Potential is common. The point of transformation is not.</p>
         </header>
 
@@ -150,9 +150,9 @@ export function Transformation() {
         <div className="threshold-footer">
           <h2 id="transformation-title">The extra degree<br />turns potential<br />into <em>momentum.</em></h2>
           <div className="threshold-outcomes">
-            <div className="threshold-outcome"><span>01</span><strong>Strategy</strong><p>Find the exact opening worth pursuing.</p></div>
-            <div className="threshold-outcome"><span>02</span><strong>Access</strong><p>Connect the right market and decision makers.</p></div>
-            <div className="threshold-outcome"><span>03</span><strong>Execution</strong><p>Convert the opportunity into measurable movement.</p></div>
+            <div className="threshold-outcome"><span className="tabular-nums">01</span><strong>Strategy</strong><p>Find the exact opening worth pursuing.</p></div>
+            <div className="threshold-outcome"><span className="tabular-nums">02</span><strong>Access</strong><p>Connect the right market and decision makers.</p></div>
+            <div className="threshold-outcome"><span className="tabular-nums">03</span><strong>Execution</strong><p>Convert the opportunity into measurable movement.</p></div>
           </div>
         </div>
 

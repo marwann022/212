@@ -13,7 +13,7 @@
 .ep-carousel-heading { margin:auto; max-width:840px; padding:0 20px; position:relative; text-align:center; z-index:3; }
 .ep-carousel-heading .ep-label { justify-content:center; }
 .ep-carousel-heading h1 em { color:#f05358; }
-.ep-carousel-heading h1 { font-size:clamp(42px,5.4vw,84px); line-height:.94; margin:10px 0 14px; }
+.ep-carousel-heading h1 { font-size:clamp(42px,5.4vw,84px); letter-spacing:-.035em; line-height:.94; margin:10px 0 14px; }
 
 /* Compact 5-area selector with single moving red indicator and narrow-screen overflow affordance */
 .ep-carousel-selector-wrap { display:flex; justify-content:center; margin:0 auto; max-width:100%; position:relative; }
@@ -35,7 +35,7 @@
 .ep-carousel-stage.is-dragging { cursor:grabbing; }
 .ep-carousel-stage.is-dragging .ep-carousel-card { transition:none; }
 .ep-carousel-card { height:clamp(300px,27vw,375px); left:50%; position:absolute; top:51%; transform:translate(-50%,-50%); transition:transform .38s cubic-bezier(.22,.78,.18,1),opacity .34s ease,filter .34s ease; width:clamp(260px,29vw,395px); will-change:transform; }
-.ep-carousel-card-hit { appearance:none; background:#1c314c; border:0; box-shadow:0 22px 45px rgba(17,36,59,.19); color:white; cursor:pointer; display:block; height:100%; isolation:isolate; overflow:hidden; padding:0; position:relative; text-align:left; width:100%; }
+.ep-carousel-card-hit { appearance:none; background:#1c314c; border:1px solid rgba(255,255,255,.14); box-shadow:0 1px 0 rgba(255,255,255,.08),0 20px 44px rgba(10,24,42,.24); color:white; cursor:pointer; display:block; height:100%; isolation:isolate; overflow:hidden; padding:0; position:relative; text-align:left; width:100%; }
 .ep-carousel-card-hit:focus-visible { outline:3px solid #d0252a; outline-offset:5px; }
 .ep-carousel-image { inset:0; overflow:hidden; position:absolute; }
 .ep-carousel-image img { object-fit:cover; pointer-events:none; transition:transform .55s cubic-bezier(.2,.75,.2,1); }
@@ -59,7 +59,7 @@
 .ep-carousel-slot-p3 { opacity:0; transform:translate(-50%,-50%) translateX(calc(clamp(640px,76vw,1080px))) rotate(14deg) scale(.55); z-index:0; }
 .ep-carousel-slot-m2,.ep-carousel-slot-p2,.ep-carousel-slot-m3,.ep-carousel-slot-p3 { pointer-events:none; }
 .ep-carousel-card:not(.is-active) .ep-carousel-card-content strong { font-size:clamp(22px,2.1vw,30px); }
-.ep-carousel-card.is-active .ep-carousel-card-hit { box-shadow:0 30px 58px rgba(3,15,31,.45); }
+.ep-carousel-card.is-active .ep-carousel-card-hit { border:1px solid rgba(255,255,255,.22); box-shadow:0 1px 0 rgba(255,255,255,.12),0 28px 56px rgba(3,15,31,.45); }
 
 .ep-carousel-controls { align-items:center; display:flex; gap:24px; justify-content:center; margin:16px auto 0; position:relative; z-index:3; }
 .ep-carousel-control { align-items:center; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.58); border-radius:50%; color:#f4f1eb; cursor:pointer; display:flex; height:46px; justify-content:center; transition:background .2s ease,color .2s ease,border-color .2s ease,transform .1s ease; width:46px; }
@@ -67,7 +67,7 @@
 .ep-carousel-control:active { transform:scale(.96); }
 .ep-carousel-pagination { align-items:center; display:flex; justify-content:center; min-width:68px; }
 .ep-carousel-count { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.1em; white-space:nowrap; }
-.ep-carousel-count span { color:rgba(244,241,235,.57); }
+.ep-carousel-count span { color:rgba(244,241,235,.74); }
 .ep-carousel-announcement { height:1px; overflow:hidden; position:absolute; width:1px; clip-path:inset(50%); white-space:nowrap; }
 ::view-transition-group(.product-morph),::view-transition-image-pair(.product-morph) { animation-duration:.38s; animation-timing-function:cubic-bezier(.2,.75,.2,1); }
 
@@ -77,7 +77,7 @@
   .ep-carousel-drawing svg { opacity:.65; }
   .ep-carousel-coordinate { display:none; }
   .ep-carousel-heading { padding:0 12px; }
-  .ep-carousel-heading h1 { font-size:clamp(36px,10.5vw,56px); margin:8px 0 10px; }
+  .ep-carousel-heading h1 { font-size:clamp(36px,10.5vw,56px); letter-spacing:-.03em; margin:8px 0 10px; }
   .ep-carousel-selector { gap:2px; }
   .ep-carousel-tab { font-size:12px; letter-spacing:0; min-height:44px; padding:10px 8px; }
   .ep-carousel-stage { height:400px; margin-top:10px; }

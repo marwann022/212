@@ -106,7 +106,7 @@ export function AboutServicesSequence() {
   return (
     <section className="ep-about-work" id="about-work" aria-labelledby="ep-about-work-title" tabIndex={-1}>
       <div className="ep-about-work-heading">
-        <p className="ep-label"><span>03</span>WHAT WE DO</p>
+        <p className="ep-label"><span className="tabular-nums">03</span>WHAT WE DO</p>
         <h2 id="ep-about-work-title">Three ways<br />we build.</h2>
 
         <div className="ep-about-work-stage" aria-live="polite">

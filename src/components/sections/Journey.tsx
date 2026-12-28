@@ -113,7 +113,7 @@ export function Journey() {
     <section ref={root} id="process" className="journey" aria-labelledby="journey-title">
       <div className="journey-inner">
         <aside className="journey-intro" data-section="05">
-          <p className="section-index"><span>05</span> OUR METHODOLOGY</p>
+          <p className="section-index"><span className="tabular-nums">05</span> OUR METHODOLOGY</p>
           <h2 id="journey-title">A clear route<br />from interest<br />to <em>impact.</em></h2>
           <p>Six phases. Defined deliverables. No vague promises.</p>
         </aside>

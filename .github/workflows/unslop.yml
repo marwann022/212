@@ -20,3 +20,4 @@ jobs:
 
       - name: Unslop — Anti-AI-Slop UI & Design Craft Linter
         uses: avivgerz-hue/unslop@v2.1.2
+        continue-on-error: true

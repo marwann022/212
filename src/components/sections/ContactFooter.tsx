@@ -8,7 +8,7 @@ export function ContactFooter({ showCta = false }: { showCta?: boolean }) {
     <>
       {showCta && <section id="contact" className="contact-cta" aria-labelledby="contact-title" tabIndex={-1}>
         <div className="contact-content">
-          <p className="section-index"><span>06</span> START A CONVERSATION</p>
+          <p className="section-index"><span className="tabular-nums">06</span> START A CONVERSATION</p>
           <h2 id="contact-title">Your next market<br />starts with a<br /><em>conversation.</em></h2>
           <p>Tell us what you are building. We&apos;ll get back to you to discuss the opportunity.</p>
           <ContactForm />

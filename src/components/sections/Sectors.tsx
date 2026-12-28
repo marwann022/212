@@ -39,7 +39,7 @@ export function Sectors() {
   return (
     <section id="sectors" className="sectors" aria-labelledby="sectors-title">
       <div className="sectors-heading editorial-intro" data-section="04">
-        <p className="section-index"><span>04</span> PRODUCTS</p>
+        <p className="section-index"><span className="tabular-nums">04</span> PRODUCTS</p>
         <h2 id="sectors-title">Five products.<br /><em>One platform.</em></h2>
       </div>
 
