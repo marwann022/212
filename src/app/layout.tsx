@@ -22,6 +22,9 @@ export const metadata: Metadata = {
     icon: "/images/brand/official-icon.png",
     apple: "/images/brand/official-icon.png",
   },
+  other: {
+    "facebook-domain-verification": "r803rvgtoimpdah9c9psaqpvi5yu3z",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
