@@ -444,7 +444,7 @@ test("Navigation & Smart Home copy pass: About methodology links to #process and
 
   // About -> Home methodology link matches Journey's #process ID and sticky-header scroll margin
   assert.equal(contentPages.includes("/#journey"), false);
-  assert.match(contentPages, /href="\/#process">See the full methodology on Home<\/Link>/);
+  assert.match(contentPages, /href="\/#process">\{ar \? "اطّلع على المنهجية كاملة في الصفحة الرئيسية" : "See the full methodology on Home"\}<\/Link>/);
   assert.match(journey, /id="process"/);
   assert.match(globalsCss, /\[id\] \{ scroll-margin-top: var\(--nav-height\); \}/);
 

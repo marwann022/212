@@ -1,7 +1,8 @@
 "use client";
 
+import { logicalKey } from "@/lib/locale";
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useSite } from "@/components/layout/Locale";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -19,7 +20,7 @@ interface HeroSlide {
 
 const SLIDE_DURATION_MS = 3500;
 
-const slides: HeroSlide[] = [
+const englishSlides: HeroSlide[] = [
   {
     id: "markets",
     index: "01",
@@ -58,7 +59,36 @@ const slides: HeroSlide[] = [
   },
 ];
 
+const arabicSlides: HeroSlide[] = [
+  {
+    ...englishSlides[0],
+    label: "نفتح أسواقًا",
+    lineOne: "نفتح",
+    lineTwo: "أسواقًا جديدة.",
+    subtitle: "نحوّل فرص التوسّع إلى حضور تجاري يدوم في الخليج وشمال أفريقيا.",
+    imageAlt: "أفق مدينة تجارية وجسر ساحلي يربط بين الأسواق عند الغسق",
+  },
+  {
+    ...englishSlides[1],
+    label: "نبني علامات",
+    lineOne: "نبني علامات",
+    lineTwo: "تجارية راسخة.",
+    subtitle: "نساعد المنتجات العالمية على أن تصبح أسماء يعرفها الناس ويثقون بها ويختارونها.",
+    imageAlt: "مجسّمات معمارية باللونين الكحلي والأحمر في صالة مضاءة بالشمس",
+  },
+  {
+    ...englishSlides[2],
+    label: "نطوّر الأفكار",
+    lineOne: "نحوّل الأفكار",
+    lineTwo: "إلى منتجات.",
+    subtitle: "نربط المبتكرين بشركاء التصنيع والتوزيع ونرافقهم من تطوير الفكرة إلى طرح المنتج في السوق.",
+    imageAlt: "جناح مضاء من الفولاذ والزجاج بجوار حوض مائي على الساحل",
+  },
+];
+
 export function Hero() {
+  const { ar } = useSite();
+  const slides = ar ? arabicSlides : englishSlides;
   const [activeIndex, setActiveIndex] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
@@ -104,11 +134,11 @@ export function Hero() {
 
   const goNext = useCallback(() => {
     setActiveIndex((current) => (current + 1) % slides.length);
-  }, []);
+  }, [slides.length]);
 
   const goPrev = useCallback(() => {
     setActiveIndex((current) => (current - 1 + slides.length) % slides.length);
-  }, []);
+  }, [slides.length]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -141,7 +171,7 @@ export function Hero() {
     resetPointer();
 
     if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      if (dx < 0) goNext();
+      if (ar ? dx > 0 : dx < 0) goNext();
       else goPrev();
     }
   };
@@ -153,8 +183,8 @@ export function Hero() {
       ref={sectionRef}
       id="top"
       className="hero hero-minimal"
-      aria-roledescription="carousel"
-      aria-label="212°F core pillars"
+      aria-roledescription={ar ? "عرض شرائح" : "carousel"}
+      aria-label={ar ? "مجالات عمل 212°F" : "212°F core pillars"}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerCancel={resetPointer}
@@ -162,7 +192,7 @@ export function Hero() {
       <div className="hero-media" aria-hidden="true">
         <div
           className="hero-track"
-          style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
+          style={{ transform: `translate3d(${activeIndex * (ar ? 100 : -100)}%, 0, 0)` }}
         >
           {slides.map((slide, index) => (
             <div key={slide.id} className="hero-slide">
@@ -193,18 +223,18 @@ export function Hero() {
           </div>
           <div className="hero-actions">
             <a className="hero-btn-primary" href="#contact">
-              <span>Start a Conversation</span>
+              <span>{ar ? "تواصل معنا" : "Start a Conversation"}</span>
               <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </a>
             <Link className="hero-btn-secondary" href="/products">
-              <span>Explore products</span>
+              <span>{ar ? "استكشف المنتجات" : "Explore products"}</span>
             </Link>
           </div>
         </div>
 
         <div className="hero-footer">
           <p className="hero-footnote">
-            We help manufacturers find distributors and launch products in the Gulf and North Africa.
+            {ar ? "نساعد المصنّعين في اختيار الموزّعين وإطلاق منتجاتهم في الخليج وشمال أفريقيا." : "We help manufacturers find distributors and launch products in the Gulf and North Africa."}
           </p>
 
           <div
@@ -225,12 +255,12 @@ export function Hero() {
             <div
               className="hero-indicators"
               role="tablist"
-              aria-label="Select slide"
+              aria-label={ar ? "اختر شريحة" : "Select slide"}
               onKeyDown={(event) => {
-                if (event.key === "ArrowRight") {
+                if (logicalKey(event.key, ar) === "ArrowRight") {
                   event.preventDefault();
                   selectSlide((activeIndex + 1) % slides.length, true);
-                } else if (event.key === "ArrowLeft") {
+                } else if (logicalKey(event.key, ar) === "ArrowLeft") {
                   event.preventDefault();
                   selectSlide((activeIndex - 1 + slides.length) % slides.length, true);
                 } else if (event.key === "Home") {
@@ -278,7 +308,7 @@ export function Hero() {
                 type="button"
                 className="hero-autoplay-toggle"
                 aria-pressed={isManuallyPaused}
-                aria-label={isManuallyPaused ? "Resume slide rotation" : "Pause slide rotation"}
+                aria-label={isManuallyPaused ? (ar ? "استئناف العرض التلقائي" : "Resume slide rotation") : (ar ? "إيقاف العرض التلقائي مؤقتًا" : "Pause slide rotation")}
                 onClick={() => setIsManuallyPaused((paused) => !paused)}
               >
                 {isManuallyPaused ? <Play size={14} strokeWidth={2} aria-hidden="true" /> : <Pause size={14} strokeWidth={2} aria-hidden="true" />}

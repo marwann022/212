@@ -1,11 +1,11 @@
 "use client";
 
+import { localPath, logicalKey } from "@/lib/locale";
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useSite } from "@/components/layout/Locale";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { Suspense, ViewTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { products } from "@/data/products";
+import { Suspense, ViewTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   HISTORY_ENTRY_KEY,
   buildHistoryStateWithEntryId,
@@ -18,15 +18,14 @@ import {
 import "./product-carousel.css";
 
 const STORAGE_KEY = "212-products-carousel-state";
-const PRODUCT_SLUGS = products.map((product) => product.slug);
 
 // Tracks whether the user has already navigated within this SPA session so an earlier
 // hard reload does not falsely block Back-button focus restoration later in the session.
 let hasSpaNavigated = false;
 
-function positionFor(index: number, active: number) {
-  const offset = (index - active + products.length) % products.length;
-  return offset > Math.floor(products.length / 2) ? offset - products.length : offset;
+function positionFor(index: number, active: number, count: number) {
+  const offset = (index - active + count) % count;
+  return offset > Math.floor(count / 2) ? offset - count : offset;
 }
 
 function readExistingEntryId(): string | null {
@@ -94,10 +93,12 @@ function persistState(entryId: string, slug: string, scrollY?: number, restoreFo
 }
 
 function ProductCarouselInner() {
+  const { ar, products, locale } = useSite();
+  const slugs = useMemo(() => products.map((product) => product.slug), [products]);
   const router = useRouter();
   const searchParams = useSearchParams();
   const querySlug = searchParams.get("product");
-  const initialQueryIndex = querySlug ? PRODUCT_SLUGS.indexOf(querySlug) : -1;
+  const initialQueryIndex = querySlug ? slugs.indexOf(querySlug) : -1;
 
   const [cursor, setCursor] = useState(initialQueryIndex >= 0 ? initialQueryIndex : 0);
   const [dragOffset, setDragOffset] = useState(0);
@@ -128,7 +129,7 @@ function ProductCarouselInner() {
 
   // Restore originating catalogue history entry on browser Back, or honor a fresh `?product=<slug>` link.
   useEffect(() => {
-    products.forEach((product) => router.prefetch(`/products/${product.slug}`));
+    products.forEach((product) => router.prefetch(localPath(`/products/${product.slug}`, locale)));
 
     let frame: number | null = null;
     try {
@@ -145,7 +146,7 @@ function ProductCarouselInner() {
         querySlug,
         savedState: saved,
         currentEntryId: existingEntryId,
-        validSlugs: PRODUCT_SLUGS,
+        validSlugs: slugs,
         isReload,
       });
 
@@ -194,7 +195,7 @@ function ProductCarouselInner() {
       if (frame !== null) window.cancelAnimationFrame(frame);
       if (clickGuardTimer.current) clearTimeout(clickGuardTimer.current);
     };
-  }, [querySlug, router]);
+  }, [querySlug, router, products, locale, slugs]);
 
   const updateOverflow = useCallback(() => {
     const list = tabListRef.current;
@@ -205,10 +206,10 @@ function ProductCarouselInner() {
       return;
     }
     setOverflowState({
-      left: list.scrollLeft > 4,
-      right: list.scrollLeft < maxScroll - 4,
+      left: list.scrollLeft > (ar ? -maxScroll : 0) + 4,
+      right: list.scrollLeft < (ar ? 0 : maxScroll) - 4,
     });
-  }, []);
+  }, [ar]);
 
   // Keep the red underline indicator aligned with the active selector button and keep active tab fully visible on narrow screens.
   const syncIndicator = useCallback(() => {
@@ -222,7 +223,7 @@ function ProductCarouselInner() {
     const btnLeft = btn.offsetLeft;
     const btnRight = btnLeft + btn.offsetWidth;
     if (btnLeft < listLeft + 8) {
-      list.scrollTo({ left: Math.max(0, btnLeft - 12), behavior: "smooth" });
+      list.scrollTo({ left: btnLeft - 12, behavior: "smooth" });
     } else if (btnRight > listRight - 8) {
       list.scrollTo({ left: btnRight - list.clientWidth + 12, behavior: "smooth" });
     }
@@ -234,8 +235,10 @@ function ProductCarouselInner() {
   }, [syncIndicator]);
 
   useEffect(() => {
-    window.addEventListener("resize", syncIndicator);
-    return () => window.removeEventListener("resize", syncIndicator);
+    const observer = new ResizeObserver(syncIndicator);
+    if (tabListRef.current) observer.observe(tabListRef.current);
+    tabRefs.current.forEach((tab) => { if (tab) observer.observe(tab); });
+    return () => observer.disconnect();
   }, [syncIndicator]);
 
   useEffect(() => {
@@ -253,7 +256,7 @@ function ProductCarouselInner() {
     const nextSlug = products[nextIndex].slug;
     syncProductQuery(nextSlug, entryId);
     persistState(entryId, nextSlug, undefined, false);
-  }, []);
+  }, [products]);
 
   const move = useCallback(
     (step: number) => {
@@ -261,12 +264,12 @@ function ProductCarouselInner() {
       commitSelection(nextActive);
       setCursor((current) => current + step);
     },
-    [commitSelection],
+    [commitSelection, products.length],
   );
 
   const select = useCallback(
     (index: number, preserveCardFocus = false) => {
-      const offset = positionFor(index, active);
+      const offset = positionFor(index, active, products.length);
       if (offset === 0) return;
       if (preserveCardFocus) {
         restoreFocusToActive.current = true;
@@ -274,7 +277,7 @@ function ProductCarouselInner() {
       commitSelection(index);
       setCursor((current) => current + offset);
     },
-    [active, commitSelection],
+    [active, commitSelection, products.length],
   );
 
   const armClickGuard = () => {
@@ -344,14 +347,14 @@ function ProductCarouselInner() {
 
     if (wasHorizontal && Math.abs(dx) > 42) {
       armClickGuard();
-      move(dx < 0 ? 1 : -1);
+      move((dx < 0 ? 1 : -1) * (ar ? -1 : 1));
     } else if (wasHorizontal && Math.abs(dx) > 12) {
       armClickGuard();
     }
   };
 
   const handleTabListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const result = resolveTabKeyAction(event.key, active, products.length);
+    const result = resolveTabKeyAction(logicalKey(event.key, ar), active, products.length);
     if (!result.handled) return;
     event.preventDefault();
     event.stopPropagation();
@@ -372,10 +375,10 @@ function ProductCarouselInner() {
     if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
     if (target && tabListRef.current?.contains(target)) return;
 
-    if (event.key === "ArrowRight") {
+    if (logicalKey(event.key, ar) === "ArrowRight") {
       event.preventDefault();
       move(1);
-    } else if (event.key === "ArrowLeft") {
+    } else if (logicalKey(event.key, ar) === "ArrowLeft") {
       event.preventDefault();
       move(-1);
     }
@@ -385,13 +388,13 @@ function ProductCarouselInner() {
     <section
       className="ep-carousel"
       aria-labelledby="ep-carousel-title"
-      aria-roledescription="carousel"
+      aria-roledescription={ar ? "عرض شرائح" : "carousel"}
       onKeyDown={handleSectionKeyDown}
     >
       <div className="ep-carousel-backdrop" aria-hidden="true">
         {products.map((product, index) => (
           <div className={`ep-carousel-backdrop-photo${index === active ? " is-active" : ""}`} key={product.slug}>
-            <Image src={product.images[0].src} alt="" fill sizes="100vw" />
+            <Image src={product.cover.src} alt="" fill sizes="100vw" />
           </div>
         ))}
       </div>
@@ -404,12 +407,12 @@ function ProductCarouselInner() {
           <path className="ep-carousel-drawing-accent" d="M-70 675 C 225 505 455 765 790 560 S 1260 365 1670 540" />
           <path d="M-70 700 C 225 530 455 790 790 585 S 1260 390 1670 565" />
         </svg>
-        <span className="ep-carousel-coordinate">30.0444° N &nbsp; / &nbsp; 31.2357° E</span>
+        <span className="ep-carousel-coordinate">{ar ? <>30.0444° شمالًا &nbsp; / &nbsp; 31.2357° شرقًا</> : <>30.0444° N &nbsp; / &nbsp; 31.2357° E</>}</span>
       </div>
 
       <div className="ep-carousel-heading">
-        <p className="ep-label">THE PRODUCT AREAS</p>
-        <h1 id="ep-carousel-title">The <em>range.</em></h1>
+        <p className="ep-label">{ar ? "مجالات المنتجات" : "THE PRODUCT AREAS"}</p>
+        <h1 id="ep-carousel-title">{ar ? <>تصفّح <em>منتجاتنا.</em></> : <>The <em>range.</em></>}</h1>
         <div
           className={`ep-carousel-selector-wrap${overflowState.left ? " has-overflow-left" : ""}${overflowState.right ? " has-overflow-right" : ""}`}
         >
@@ -417,7 +420,7 @@ function ProductCarouselInner() {
             ref={tabListRef}
             className="ep-carousel-selector"
             role="tablist"
-            aria-label="Select a product area"
+            aria-label={ar ? "اختر مجالًا" : "Select a product area"}
             onKeyDown={handleTabListKeyDown}
             onScroll={updateOverflow}
           >
@@ -459,7 +462,7 @@ function ProductCarouselInner() {
         onPointerCancel={resetGesture}
       >
         {Array.from({ length: 7 }, (_, offset) => cursor + offset - 3).map((virtualIndex) => {
-          const position = virtualIndex - cursor;
+          const position = (virtualIndex - cursor) * (ar ? -1 : 1);
           const index = ((virtualIndex % products.length) + products.length) % products.length;
           const product = products[index];
           const isActive = position === 0;
@@ -472,8 +475,8 @@ function ProductCarouselInner() {
               >
                 <div className="ep-carousel-image">
                   <Image
-                    src={product.images[0].src}
-                    alt={product.images[0].alt}
+                    src={product.cover.src}
+                    alt={product.cover.alt}
                     fill
                     sizes="(max-width: 600px) 82vw, 38vw"
                     loading={virtualIndex === 0 ? "eager" : "lazy"}
@@ -487,7 +490,7 @@ function ProductCarouselInner() {
                 <strong>{product.shortTitle}</strong>
                 <span className="ep-carousel-card-summary" aria-hidden={!isActive}>{product.cardSummary}</span>
                 <span className="ep-carousel-card-action" aria-hidden={!isActive}>
-                  <span>View product</span>
+                  <span>{ar ? "عرض المنتج" : "View product"}</span>
                   <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
                 </span>
               </span>
@@ -507,7 +510,7 @@ function ProductCarouselInner() {
                   prefetch
                   draggable={false}
                   className="ep-carousel-card-hit"
-                  aria-label={`View ${product.title} product page`}
+                  aria-label={ar ? `عرض صفحة ${product.title}` : `View ${product.title} product page`}
                   onClick={(event) => {
                     if (ignoreNextClick.current) {
                       ignoreNextClick.current = false;
@@ -528,7 +531,7 @@ function ProductCarouselInner() {
                   type="button"
                   className="ep-carousel-card-hit"
                   tabIndex={Math.abs(position) > 1 ? -1 : 0}
-                  aria-label={`Show ${product.title}`}
+                  aria-label={ar ? `عرض ${product.title}` : `Show ${product.title}`}
                   onClick={() => {
                     if (ignoreNextClick.current) {
                       ignoreNextClick.current = false;
@@ -546,26 +549,27 @@ function ProductCarouselInner() {
       </div>
 
       <div className="ep-carousel-controls">
-        <button type="button" className="ep-carousel-control" onClick={() => move(-1)} aria-label="Previous product">
+        <button type="button" className="ep-carousel-control" onClick={() => move(-1)} aria-label={ar ? "المنتج السابق" : "Previous product"}>
           <ChevronLeft size={22} strokeWidth={1.8} aria-hidden="true" />
         </button>
-        <div className="ep-carousel-pagination" aria-label={`Product ${active + 1} of ${products.length}`}>
-          <span className="ep-carousel-count">0{active + 1} <span>/ 0{products.length}</span></span>
+        <div className="ep-carousel-pagination" aria-label={ar ? `المنتج ${active + 1} من ${products.length}` : `Product ${active + 1} of ${products.length}`}>
+          <span dir="ltr" className="ep-carousel-count">0{active + 1} <span>/ 0{products.length}</span></span>
         </div>
-        <button type="button" className="ep-carousel-control" onClick={() => move(1)} aria-label="Next product">
+        <button type="button" className="ep-carousel-control" onClick={() => move(1)} aria-label={ar ? "المنتج التالي" : "Next product"}>
           <ChevronRight size={22} strokeWidth={1.8} aria-hidden="true" />
         </button>
       </div>
       <p className="ep-carousel-announcement" aria-live="polite">
-        {products[active].title}, product {active + 1} of {products.length}
+        {ar ? <>{products[active].title}، المنتج {active + 1} من {products.length}</> : <>{products[active].title}, product {active + 1} of {products.length}</>}
       </p>
     </section>
   );
 }
 
 export function ProductCarousel() {
+  const { ar } = useSite();
   return (
-    <Suspense fallback={<section className="ep-carousel" aria-label="Loading products" />}>
+    <Suspense fallback={<section className="ep-carousel" aria-label={ar ? "جارٍ تحميل المنتجات" : "Loading products"} />}>
       <ProductCarouselInner />
     </Suspense>
   );

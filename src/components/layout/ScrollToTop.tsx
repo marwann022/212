@@ -1,9 +1,12 @@
 "use client";
 
+import { useSite } from "@/components/layout/Locale";
+
 import { House } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 export function ScrollToTop() {
+  const { ar } = useSite();
   const [scrolledPast, setScrolledPast] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
@@ -80,7 +83,7 @@ export function ScrollToTop() {
       type="button"
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
-      aria-label="Scroll back to top"
+      aria-label={ar ? "العودة إلى أعلى الصفحة" : "Scroll back to top"}
       onClick={() => window.scrollTo({ top: 0 })}
     >
       <svg viewBox="0 0 52 52" aria-hidden="true">

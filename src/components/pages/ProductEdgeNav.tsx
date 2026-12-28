@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useSite } from "@/components/layout/Locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -10,6 +10,7 @@ interface AdjacentProduct {
 }
 
 export function ProductEdgeNav({ previous, next }: { previous: AdjacentProduct; next: AdjacentProduct }) {
+  const { ar } = useSite();
   const [galleryInView, setGalleryInView] = useState(false);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function ProductEdgeNav({ previous, next }: { previous: AdjacentProduct; 
   return (
     <nav
       className={`ep-detail-edge-nav${galleryInView ? " is-hidden" : ""}`}
-      aria-label="Explore adjacent products"
+      aria-label={ar ? "تصفّح المنتج السابق والتالي" : "Explore adjacent products"}
       aria-hidden={galleryInView || undefined}
       inert={galleryInView}
     >
@@ -36,11 +37,11 @@ export function ProductEdgeNav({ previous, next }: { previous: AdjacentProduct; 
         className="ep-detail-edge-link is-previous"
         href={`/products/${previous.slug}`}
         tabIndex={galleryInView ? -1 : 0}
-        aria-label={`Previous product: ${previous.title}`}
+        aria-label={ar ? `المنتج السابق، ${previous.title}` : `Previous product: ${previous.title}`}
       >
         <ChevronLeft size={21} aria-hidden="true" />
         <span>
-          <small>Previous product</small>
+          <small>{ar ? "المنتج السابق" : "Previous product"}</small>
           <strong>{previous.title}</strong>
         </span>
       </Link>
@@ -48,10 +49,10 @@ export function ProductEdgeNav({ previous, next }: { previous: AdjacentProduct; 
         className="ep-detail-edge-link is-next"
         href={`/products/${next.slug}`}
         tabIndex={galleryInView ? -1 : 0}
-        aria-label={`Next product: ${next.title}`}
+        aria-label={ar ? `المنتج التالي، ${next.title}` : `Next product: ${next.title}`}
       >
         <span>
-          <small>Next product</small>
+          <small>{ar ? "المنتج التالي" : "Next product"}</small>
           <strong>{next.title}</strong>
         </span>
         <ChevronRight size={21} aria-hidden="true" />

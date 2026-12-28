@@ -2,9 +2,8 @@
 
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useSite } from "@/components/layout/Locale";
 import { useEffect, useRef, useState } from "react";
-import { products } from "@/data/products";
 
 const panelImages: Record<string, string> = {
   "automation-robotics": "/images/sectors/automation-robotics.jpg",
@@ -15,6 +14,7 @@ const panelImages: Record<string, string> = {
 };
 
 export function Sectors() {
+  const { ar, products } = useSite();
   const [active, setActive] = useState(0);
   const panelRefs = useRef<(HTMLElement | null)[]>([]);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -39,11 +39,11 @@ export function Sectors() {
   return (
     <section id="sectors" className="sectors" aria-labelledby="sectors-title">
       <div className="sectors-heading editorial-intro" data-section="04">
-        <p className="section-index"><span className="tabular-nums">04</span> PRODUCTS</p>
-        <h2 id="sectors-title">Five products.<br /><em>One platform.</em></h2>
+        <p className="section-index"><span className="tabular-nums">04</span> {ar ? "المنتجات" : "PRODUCTS"}</p>
+        <h2 id="sectors-title">{ar ? <>خمسة مجالات.<br /><em>منصة واحدة.</em></> : <>Five products.<br /><em>One platform.</em></>}</h2>
       </div>
 
-      <div className="sector-film" aria-label="Five products">
+      <div className="sector-film" aria-label={ar ? "خمسة مجالات للمنتجات" : "Five products"}>
         {products.map((product, index) => (
           <article
             ref={(el) => { panelRefs.current[index] = el; }}
@@ -62,7 +62,7 @@ export function Sectors() {
           >
             <Image
               src={panelImages[product.slug]}
-              alt={`${product.title} product area`}
+              alt={ar ? `مجال ${product.title}` : `${product.title} product area`}
               fill
               sizes="(max-width: 800px) 100vw, (max-width: 1700px) 46vw, 780px"
               className="sector-panel-image"
@@ -88,9 +88,9 @@ export function Sectors() {
                 <Link
                   href={`/products/${product.slug}`}
                   className="sector-explore-link"
-                  aria-label={`Explore ${product.title}`}
+                  aria-label={ar ? `استكشف ${product.title}` : `Explore ${product.title}`}
                 >
-                  <span>Explore</span>
+                  <span>{ar ? "استكشف" : "Explore"}</span>
                   <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
                 </Link>
               </div>

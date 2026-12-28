@@ -1,16 +1,24 @@
 "use client";
 
+import { useSite } from "@/components/layout/Locale";
+
+import { logicalKey } from "@/lib/locale";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { getMediaKind, type ProductImage } from "@/data/media-kind";
 
 export function ProductGallery({ title, images }: { title: string; images: ProductImage[] }) {
+  const { ar } = useSite();
   const [selected, setSelected] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const thumbnails = useRef<HTMLDivElement>(null);
   const image = images[selected];
+  const kindLabel = (item: ProductImage) => {
+    const kind = getMediaKind(item);
+    return ar ? { Photograph: "صورة فوتوغرافية", Diagram: "رسم توضيحي", Concept: "تصوّر مبدئي" }[kind] : kind;
+  };
 
   useEffect(() => {
     const rail = thumbnails.current;
@@ -33,13 +41,13 @@ export function ProductGallery({ title, images }: { title: string; images: Produ
   }
 
   return (
-    <section id="product-gallery" className="ep-detail-gallery" aria-label={`${title} image gallery`}>
+    <section id="product-gallery" className="ep-detail-gallery" aria-label={ar ? `معرض صور ${title}` : `${title} image gallery`}>
       <div className="ep-gallery-heading">
         <div>
-          <p className="ep-label"><span className="tabular-nums">02</span>VISUALS &amp; GALLERY</p>
-          <h2>In pictures.</h2>
+          <p className="ep-label"><span className="tabular-nums">02</span>{ar ? <>معرض الصور</> : <>VISUALS &amp; GALLERY</>}</p>
+          <h2>{ar ? "المجال بالصور." : "In pictures."}</h2>
         </div>
-        <p>{images.length} visuals — photographs, diagrams, and concept views labelled below.</p>
+        <p>{ar ? <>{images.length} صورة تشمل لقطات فوتوغرافية ورسومات وتصوّرات مبدئية. يظهر نوع كل صورة أسفلها.</> : <>{images.length} visuals — photographs, diagrams, and concept views labelled below.</>}</p>
       </div>
 
       <div className="ep-gallery-viewer">
@@ -49,16 +57,16 @@ export function ProductGallery({ title, images }: { title: string; images: Produ
             className="ep-gallery-stage"
             type="button"
             onClick={openImage}
-            aria-label={`Expand image ${selected + 1} of ${images.length}: ${image.alt}`}
+            aria-label={ar ? `تكبير الصورة ${selected + 1} من ${images.length}، ${image.alt}` : `Expand image ${selected + 1} of ${images.length}: ${image.alt}`}
           >
             <Image src={image.src} alt={image.alt} fill sizes="(max-width: 800px) 100vw, 80vw" />
-            <span className="ep-gallery-expand"><Expand size={18} aria-hidden="true" /> View full size</span>
+            <span className="ep-gallery-expand"><Expand size={18} aria-hidden="true" /> {ar ? "عرض بالحجم الكامل" : "View full size"}</span>
           </button>
-          <div className="ep-gallery-controls" aria-label="Browse gallery images">
-            <button type="button" onClick={() => move(-1)} aria-label="Previous image">
+          <div className="ep-gallery-controls" aria-label={ar ? "تصفّح صور المعرض" : "Browse gallery images"}>
+            <button type="button" onClick={() => move(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"}>
               <ChevronLeft size={22} aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => move(1)} aria-label="Next image">
+            <button type="button" onClick={() => move(1)} aria-label={ar ? "الصورة التالية" : "Next image"}>
               <ChevronRight size={22} aria-hidden="true" />
             </button>
           </div>
@@ -66,17 +74,17 @@ export function ProductGallery({ title, images }: { title: string; images: Produ
 
         <div className="ep-gallery-rail">
           <div className="ep-gallery-rail-heading">
-            <span>All visuals</span>
-            <span>{String(selected + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
+            <span>{ar ? "كل الصور" : "All visuals"}</span>
+            <span dir="ltr">{String(selected + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
           </div>
-          <div ref={thumbnails} className="ep-gallery-thumbnails" role="group" aria-label="Choose an image">
+          <div ref={thumbnails} className="ep-gallery-thumbnails" role="group" aria-label={ar ? "اختر صورة" : "Choose an image"}>
             {images.map((item, index) => (
               <button
                 key={item.src}
                 type="button"
                 className={selected === index ? "is-selected" : undefined}
                 onClick={() => setSelected(index)}
-                aria-label={`Show image ${index + 1} of ${images.length} (${getMediaKind(item)}): ${item.alt}`}
+                aria-label={ar ? `عرض الصورة ${index + 1} من ${images.length} (${kindLabel(item)})، ${item.alt}` : `Show image ${index + 1} of ${images.length} (${getMediaKind(item)}): ${item.alt}`}
                 aria-pressed={selected === index}
               >
                 <Image src={item.src} alt="" fill sizes="(max-width: 800px) 92px, 140px" />
@@ -87,19 +95,19 @@ export function ProductGallery({ title, images }: { title: string; images: Produ
         </div>
 
         <div className="ep-gallery-caption" aria-live="polite">
-          <span>{String(selected + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
-          <p><strong>{getMediaKind(image)}</strong>{image.alt}</p>
+          <span dir="ltr">{String(selected + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
+          <p><strong>{kindLabel(image)}</strong>{image.alt}</p>
         </div>
       </div>
 
       <dialog
         ref={dialog}
         className="ep-gallery-dialog"
-        aria-label={`${title} image viewer`}
+        aria-label={ar ? `عارض صور ${title}` : `${title} image viewer`}
         onClose={() => opener.current?.focus()}
         onKeyDown={(event) => {
-          if (event.key === "ArrowLeft") move(-1);
-          if (event.key === "ArrowRight") move(1);
+          if (logicalKey(event.key, ar) === "ArrowLeft") move(-1);
+          if (logicalKey(event.key, ar) === "ArrowRight") move(1);
         }}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close();
@@ -107,24 +115,24 @@ export function ProductGallery({ title, images }: { title: string; images: Produ
       >
         <div className="ep-gallery-dialog-inner">
           <div className="ep-gallery-dialog-top">
-            <span>{String(selected + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
-            <button type="button" onClick={() => dialog.current?.close()} aria-label="Close image viewer">
+            <span dir="ltr">{String(selected + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
+            <button type="button" onClick={() => dialog.current?.close()} aria-label={ar ? "إغلاق عارض الصور" : "Close image viewer"}>
               <X size={23} aria-hidden="true" />
             </button>
           </div>
           <div className="ep-gallery-dialog-image">
             <Image src={image.src} alt={image.alt} fill sizes="100vw" />
             <div className="ep-gallery-dialog-controls">
-              <button type="button" onClick={() => move(-1)} aria-label="Previous image">
+              <button type="button" onClick={() => move(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"}>
                 <ChevronLeft size={24} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => move(1)} aria-label="Next image">
+              <button type="button" onClick={() => move(1)} aria-label={ar ? "الصورة التالية" : "Next image"}>
                 <ChevronRight size={24} aria-hidden="true" />
               </button>
             </div>
           </div>
           <div className="ep-gallery-dialog-bottom">
-            <p><strong>{getMediaKind(image)}</strong>{image.alt}</p>
+            <p><strong>{kindLabel(image)}</strong>{image.alt}</p>
           </div>
         </div>
       </dialog>

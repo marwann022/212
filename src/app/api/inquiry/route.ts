@@ -36,6 +36,24 @@ const confirmation = {
   </div>`,
 };
 
+const arabicConfirmation = {
+  subject: "استلمنا استفسارك | 212°F فرانشايز إيجيبت",
+  text: [
+    "شكرًا لتواصلك مع 212°F فرانشايز إيجيبت.",
+    "استلمنا استفسارك وسيتواصل معك فريقنا في أقرب وقت.",
+    "يمكنك إضافة أي تفاصيل بالرد على هذه الرسالة.",
+    "فريق 212°F فرانشايز إيجيبت",
+  ].join("\n\n"),
+  html: `<div lang="ar" dir="rtl" style="max-width:540px;margin:0 auto;padding:28px 20px;font:16px/1.8 Arial,sans-serif;color:#282828">
+    <img src="https://212franchise.com/images/brand/212-logo.png" alt="212°F فرانشايز إيجيبت" width="112" height="79" style="display:block">
+    <h1 style="margin:28px 0 16px;color:#253c5f;font-size:28px">استلمنا استفسارك.</h1>
+    <p>شكرًا لتواصلك مع <bdi dir="ltr">212°F</bdi> فرانشايز إيجيبت. سيتواصل معك فريقنا في أقرب وقت.</p>
+    <p>يمكنك إضافة أي تفاصيل بالرد على هذه الرسالة.</p>
+    <p style="margin:28px 0 0;padding-top:16px;border-top:2px solid #d0252a;color:#253c5f"><strong>فريق <bdi dir="ltr">212°F</bdi> فرانشايز إيجيبت</strong><br>
+      <a href="https://212franchise.com/ar" dir="ltr" style="color:#253c5f">212franchise.com</a></p>
+    </div>`,
+};
+
 type Email = {
   from: string;
   to: string[];
@@ -68,11 +86,13 @@ async function sendEmail(apiKey: string, key: string, email: Email, retry = fals
 }
 
 function redirectToContact(request: Request, status: "sent" | "error") {
-  const url = new URL(`/contactus?enquiry=${status}#enquiry`, request.url);
+  const prefix = new URL(request.url).searchParams.get("lang") === "ar" ? "/ar" : "";
+  const url = new URL(`${prefix}/contactus?enquiry=${status}#enquiry`, request.url);
   return Response.redirect(url, 303);
 }
 
 export async function POST(request: Request) {
+  const ar = new URL(request.url).searchParams.get("lang") === "ar";
   const contentType = request.headers.get("content-type") || "";
   const isJson = /^application\/json(?:\s*;|$)/i.test(contentType);
   const isForm = /^application\/x-www-form-urlencoded(?:\s*;|$)/i.test(contentType);
@@ -128,7 +148,7 @@ export async function POST(request: Request) {
     return isForm ? redirectToContact(request, "sent") : Response.json({ ok: true });
   }
 
-  const validation = validateInquiryInput(rawValues as RawInquiryInput);
+  const validation = validateInquiryInput(rawValues as RawInquiryInput, ar ? "ar" : "en");
   if (!validation.ok) {
     if (isForm) return redirectToContact(request, "error");
     return Response.json({ error: validation.error, fieldErrors: validation.fieldErrors }, { status: 400 });
@@ -137,8 +157,9 @@ export async function POST(request: Request) {
   const product = validation.data.productSlug ? getProduct(validation.data.productSlug) : undefined;
   if (validation.data.productSlug && !product) {
     if (isForm) return redirectToContact(request, "error");
+    const error = ar ? "راجع مجال المنتج المختار." : "Please check the product area.";
     return Response.json(
-      { error: "Please check the product area.", fieldErrors: { product: "Please check the product area." } },
+      { error, fieldErrors: { product: error } },
       { status: 400 },
     );
   }
@@ -206,7 +227,7 @@ export async function POST(request: Request) {
           from,
           to: [data.email],
           reply_to: inbox,
-          ...confirmation,
+          ...(ar ? arabicConfirmation : confirmation),
         }, true);
       } catch (error) {
         console.error("inquiry_confirmation_failed", { reference: data.submissionId, reason: error instanceof Error ? error.message : "unknown" });

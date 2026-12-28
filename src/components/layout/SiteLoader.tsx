@@ -1,5 +1,7 @@
 "use client";
 
+import { useSite } from "@/components/layout/Locale";
+
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -27,6 +29,7 @@ const BUBBLES = [
 ];
 
 export function SiteLoader() {
+  const { ar } = useSite();
   const pathname = usePathname();
   const [phase, setPhase] = useState<"heating" | "boiling" | "exiting" | "done">("heating");
   const [routePulseKey, setRoutePulseKey] = useState(0);
@@ -229,14 +232,14 @@ export function SiteLoader() {
 
               <div className="site-loader-gauge-core">
                 <span className="site-loader-state">
-                  {isBoiling ? "BOILING POINT" : "HEATING UP"}
+                  {isBoiling ? (ar ? "درجة الغليان" : "BOILING POINT") : (ar ? "ترتفع الحرارة" : "HEATING UP")}
                 </span>
                 <div className="site-loader-readout">
                   <span ref={degreeRef} className="tabular-nums">200.0</span>
                   <sup className="degree-unit">°F</sup>
                 </div>
                 <span className="site-loader-substate">
-                  {isBoiling ? "STEAM · MOVEMENT" : "211°F IS POTENTIAL"}
+                  {isBoiling ? (ar ? "بخار · حركة" : "STEAM · MOVEMENT") : (ar ? "211°F بداية التحوّل" : "211°F IS POTENTIAL")}
                 </span>
               </div>
             </div>
@@ -246,7 +249,7 @@ export function SiteLoader() {
             </div>
 
             <p className="site-loader-caption">
-              THE EXTRA DEGREE · CAIRO · GULF · NORTH AFRICA
+              {ar ? "الدرجة الإضافية · القاهرة · الخليج · شمال أفريقيا" : "THE EXTRA DEGREE · CAIRO · GULF · NORTH AFRICA"}
             </p>
           </div>
         </div>

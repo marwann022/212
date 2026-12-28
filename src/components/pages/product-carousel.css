@@ -8,8 +8,8 @@
 .ep-carousel-drawing { inset:0; overflow:hidden; pointer-events:none; position:absolute; z-index:2; }
 .ep-carousel-drawing svg { fill:none; height:100%; inset:0; position:absolute; stroke:rgba(255,255,255,.15); stroke-width:1; width:100%; }
 .ep-carousel-drawing .ep-carousel-drawing-accent { stroke:rgba(240,83,88,.75); stroke-width:2; }
-.ep-carousel-degree { color:transparent; font-size:clamp(155px,21vw,355px); font-weight:700; left:-.14em; letter-spacing:-.11em; line-height:1; opacity:.65; position:absolute; top:16%; -webkit-text-stroke:1px rgba(255,255,255,.22); }
-.ep-carousel-coordinate { bottom:18px; color:rgba(255,255,255,.6); font-size:11px; font-weight:700; letter-spacing:.16em; position:absolute; right:clamp(22px,5vw,85px); }
+.ep-carousel-degree { color:transparent; font-size:clamp(155px,21vw,355px); font-weight:700; inset-inline-start:-.14em; letter-spacing:-.11em; line-height:1; opacity:.65; position:absolute; top:16%; -webkit-text-stroke:1px rgba(255,255,255,.22); }
+.ep-carousel-coordinate { bottom:18px; color:rgba(255,255,255,.6); font-size:11px; font-weight:700; letter-spacing:.16em; position:absolute; inset-inline-end:clamp(22px,5vw,85px); }
 .ep-carousel-heading { margin:auto; max-width:840px; padding:0 20px; position:relative; text-align:center; z-index:3; }
 .ep-carousel-heading .ep-label { justify-content:center; }
 .ep-carousel-heading h1 em { color:#f05358; }
@@ -35,7 +35,7 @@
 .ep-carousel-stage.is-dragging { cursor:grabbing; }
 .ep-carousel-stage.is-dragging .ep-carousel-card { transition:none; }
 .ep-carousel-card { height:clamp(300px,27vw,375px); left:50%; position:absolute; top:51%; transform:translate(-50%,-50%); transition:transform .38s cubic-bezier(.22,.78,.18,1),opacity .34s ease,filter .34s ease; width:clamp(260px,29vw,395px); will-change:transform; }
-.ep-carousel-card-hit { appearance:none; background:#1c314c; border:1px solid rgba(255,255,255,.14); box-shadow:0 1px 0 rgba(255,255,255,.08),0 20px 44px rgba(10,24,42,.24); color:white; cursor:pointer; display:block; height:100%; isolation:isolate; overflow:hidden; padding:0; position:relative; text-align:left; width:100%; }
+.ep-carousel-card-hit { appearance:none; background:#1c314c; border:1px solid rgba(255,255,255,.14); box-shadow:0 1px 0 rgba(255,255,255,.08),0 20px 44px rgba(10,24,42,.24); color:white; cursor:pointer; display:block; height:100%; isolation:isolate; overflow:hidden; padding:0; position:relative; text-align:start; width:100%; }
 .ep-carousel-card-hit:focus-visible { outline:3px solid #d0252a; outline-offset:5px; }
 .ep-carousel-image { inset:0; overflow:hidden; position:absolute; }
 .ep-carousel-image img { object-fit:cover; pointer-events:none; transition:transform .55s cubic-bezier(.2,.75,.2,1); }
@@ -47,7 +47,7 @@
 .ep-carousel-card-summary { color:rgba(255,255,255,.88); display:-webkit-box; font-size:13.5px; line-height:1.45; margin-top:0; max-height:0; opacity:0; overflow:hidden; transform:translateY(6px); transition:max-height .36s cubic-bezier(.22,.78,.18,1),margin .36s ease,opacity .28s ease,transform .36s ease; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
 .ep-carousel-card-action { align-items:center; border-top:1px solid rgba(255,255,255,0); display:flex; font-size:12px; font-weight:800; gap:12px; justify-content:space-between; letter-spacing:.05em; margin-top:0; max-height:0; opacity:0; overflow:hidden; padding-top:0; text-transform:uppercase; transform:translateY(6px); transition:max-height .36s cubic-bezier(.22,.78,.18,1),margin .36s ease,padding .36s ease,border-color .36s ease,opacity .28s ease,transform .36s ease; }
 .ep-carousel-card-action svg { transition:transform .2s ease; }
-.ep-carousel-card.is-active .ep-carousel-card-hit:hover .ep-carousel-card-action svg { transform:translateX(3px); }
+.ep-carousel-card.is-active .ep-carousel-card-hit:hover .ep-carousel-card-action svg { transform:translateX(calc(3px * var(--flow))); }
 .ep-carousel-card.is-active .ep-carousel-card-summary { margin-top:10px; max-height:92px; opacity:1; transform:translateY(0); }
 .ep-carousel-card.is-active .ep-carousel-card-action { border-color:rgba(255,255,255,.38); margin-top:16px; max-height:52px; opacity:1; padding-top:12px; transform:translateY(0); }
 .ep-carousel-slot-p0 { filter:none; opacity:1; transform:translate(-50%,-50%) translateX(var(--drag-x,0px)) scale(1); z-index:5; }

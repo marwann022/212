@@ -1,10 +1,14 @@
 "use client";
 
+import { useSite } from "@/components/layout/Locale";
+
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { services } from "@/data/site-content";
+import { arabicServices } from "@/data/about-ar";
+import { services as englishServices } from "@/data/site-content";
 
 export function FounderCounter({ target = 25 }: { target?: number }) {
+  const { ar } = useSite();
   const [count, setCount] = useState(target);
   const rootRef = useRef<HTMLSpanElement>(null);
   const animatedRef = useRef(false);
@@ -49,7 +53,7 @@ export function FounderCounter({ target = 25 }: { target?: number }) {
   }, [target]);
 
   return (
-    <strong ref={rootRef} aria-label={`${target} plus`}>
+    <strong dir="ltr" ref={rootRef} aria-label={ar ? `أكثر من ${target}` : `${target} plus`}>
       <span aria-hidden="true">
         {count}
         <span className="ep-counter-plus">+</span>
@@ -59,6 +63,8 @@ export function FounderCounter({ target = 25 }: { target?: number }) {
 }
 
 export function AboutServicesSequence() {
+  const { ar } = useSite();
+  const services = ar ? arabicServices : englishServices;
   const [activeIndex, setActiveIndex] = useState(0);
   const [openRows, setOpenRows] = useState<Record<number, boolean>>({});
   const rowRefs = useRef<(HTMLElement | null)[]>([]);
@@ -106,8 +112,8 @@ export function AboutServicesSequence() {
   return (
     <section className="ep-about-work" id="about-work" aria-labelledby="ep-about-work-title" tabIndex={-1}>
       <div className="ep-about-work-heading">
-        <p className="ep-label"><span className="tabular-nums">03</span>WHAT WE DO</p>
-        <h2 id="ep-about-work-title">Three ways<br />we build.</h2>
+        <p className="ep-label"><span className="tabular-nums">03</span>{ar ? "ما نقدّمه" : "WHAT WE DO"}</p>
+        <h2 id="ep-about-work-title">{ar ? <>ثلاثة مسارات<br />للنمو.</> : <>Three ways<br />we build.</>}</h2>
 
         <div className="ep-about-work-stage" aria-live="polite">
           <div className="ep-about-work-progress" aria-hidden="true">
@@ -129,7 +135,7 @@ export function AboutServicesSequence() {
               </div>
             ))}
             <figcaption>
-              <span>0{activeIndex + 1} / 0{services.length}</span>
+              <span dir="ltr">0{activeIndex + 1} / 0{services.length}</span>
               {services[activeIndex].title}
             </figcaption>
           </figure>
@@ -172,10 +178,10 @@ export function AboutServicesSequence() {
                     type="button"
                     className="ep-disclosure-trigger"
                     aria-expanded={isOpen}
-                    aria-label={`What we do with you: ${service.title}`}
+                    aria-label={ar ? `خطوات العمل معك، ${service.title}` : `What we do with you: ${service.title}`}
                     onClick={() => toggleRow(index)}
                   >
-                    <span>What we do with you</span>
+                    <span>{ar ? "خطوات العمل معك" : "What we do with you"}</span>
                     <span className="ep-morph-icon" aria-hidden="true">
                       <i />
                       <i />

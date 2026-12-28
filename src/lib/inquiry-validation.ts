@@ -73,48 +73,50 @@ export interface ValidatedInquiryInput {
 
 export function validateInquiryInput(
   input: RawInquiryInput,
+  locale: "en" | "ar" = "en",
 ): { ok: true; data: ValidatedInquiryInput } | { ok: false; error: string; fieldErrors: InquiryFieldErrors } {
+  const ar = locale === "ar";
   const fieldErrors: InquiryFieldErrors = {};
 
   const readString = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
   const name = readString(input.name);
   if (!name) {
-    fieldErrors.name = "Please enter your name.";
+    fieldErrors.name = ar ? "أدخل اسمك." : "Please enter your name.";
   } else if (name.length > 120 || INVALID_CHARACTERS.test(name) || /[\r\n\t]/.test(name)) {
-    fieldErrors.name = "Please enter a valid name (up to 120 characters).";
+    fieldErrors.name = ar ? "أدخل اسمًا صحيحًا لا يتجاوز 120 حرفًا." : "Please enter a valid name (up to 120 characters).";
   }
 
   const rawPhone = typeof input.phone === "string" ? input.phone : "";
   const phone = normalizePhone(rawPhone);
   if (!phone) {
-    fieldErrors.phone = "Please enter your contact number.";
+    fieldErrors.phone = ar ? "أدخل رقم هاتفك." : "Please enter your contact number.";
   } else if (!isValidPhone(phone)) {
-    fieldErrors.phone = "Please enter a valid phone number using digits and standard separators.";
+    fieldErrors.phone = ar ? "أدخل رقم هاتف صحيحًا من 7 إلى 15 رقمًا." : "Please enter a valid phone number using digits and standard separators.";
   }
 
   const email = readString(input.email);
   if (!email) {
-    fieldErrors.email = "Please enter your email address.";
+    fieldErrors.email = ar ? "أدخل بريدك الإلكتروني." : "Please enter your email address.";
   } else if (!isValidEmail(email)) {
-    fieldErrors.email = "Please enter a valid email address like name@example.com.";
+    fieldErrors.email = ar ? "أدخل عنوان بريد إلكتروني صحيحًا." : "Please enter a valid email address like name@example.com.";
   }
 
   const company = readString(input.company);
   if (company && (company.length > 160 || INVALID_CHARACTERS.test(company))) {
-    fieldErrors.company = "Please keep the company name under 160 characters.";
+    fieldErrors.company = ar ? "يجب ألا يتجاوز اسم الشركة 160 حرفًا." : "Please keep the company name under 160 characters.";
   }
 
   const productSlug = readString(input.product);
   if (productSlug && (productSlug.length > 100 || INVALID_CHARACTERS.test(productSlug))) {
-    fieldErrors.product = "Please check the selected product area.";
+    fieldErrors.product = ar ? "راجع مجال المنتج المختار." : "Please check the selected product area.";
   }
 
   const description = readString(input.description);
   if (!description) {
-    fieldErrors.description = "Please tell us briefly about your project or enquiry.";
+    fieldErrors.description = ar ? "اكتب نبذة قصيرة عن مشروعك أو استفسارك." : "Please tell us briefly about your project or enquiry.";
   } else if (description.length > 5000 || INVALID_CHARACTERS.test(description)) {
-    fieldErrors.description = "Please keep your description under 5,000 characters.";
+    fieldErrors.description = ar ? "يجب ألا يتجاوز الوصف 5000 حرف." : "Please keep your description under 5,000 characters.";
   }
 
   const firstError = Object.values(fieldErrors)[0];

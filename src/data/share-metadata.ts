@@ -1,3 +1,4 @@
+import { localPath, type Locale } from "@/lib/locale";
 import type { Metadata } from "next";
 
 const siteName = "212°F Franchise Egypt";
@@ -9,24 +10,26 @@ const shareImage = {
   type: "image/png",
 };
 
-// Keep the public URL configurable when the custom domain is connected.
+// Use the public domain for canonical and alternate URLs unless a deployment overrides it.
 export const siteUrl = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL || "https://212-nine.vercel.app",
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.212franchise.com",
 );
 
-export function shareMetadata(title: string, description: string, path = "/"): Metadata {
+export function shareMetadata(title: string, description: string, path = "/", locale: Locale = "en"): Metadata {
+  const ar = locale === "ar";
+  const canonical = localPath(path, locale);
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical, languages: { en: path, ar: localPath(path, "ar"), "x-default": path } },
     openGraph: {
       title,
       description,
-      url: path,
-      siteName,
+      url: canonical,
+      siteName: ar ? "212°F فرانشايز إيجيبت" : siteName,
       type: "website",
-      locale: "en_US",
-      images: [shareImage],
+      locale: ar ? "ar_EG" : "en_US",
+      images: [ar ? { ...shareImage, alt: "212°F فرانشايز إيجيبت، شريكك لدخول الأسواق" } : shareImage],
     },
     twitter: {
       card: "summary_large_image",

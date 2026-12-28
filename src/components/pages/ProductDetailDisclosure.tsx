@@ -1,5 +1,7 @@
 "use client";
 
+import { useSite } from "@/components/layout/Locale";
+
 import { useState } from "react";
 import type { ProductSpecGroup } from "@/data/site-content";
 
@@ -10,6 +12,7 @@ interface ProductDetailDisclosureProps {
 }
 
 export function ProductDetailDisclosure({ specGroups, trends, isSolar = false }: ProductDetailDisclosureProps) {
+  const { ar } = useSite();
   const [specsOpen, setSpecsOpen] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
   const [openSolarGroups, setOpenSolarGroups] = useState<Record<string, boolean>>({});
@@ -21,7 +24,7 @@ export function ProductDetailDisclosure({ specGroups, trends, isSolar = false }:
   return (
     <div className="ep-detail-disclosures">
       {isSolar && (
-        <div className="ep-solar-groups" aria-label="Solar product categories">
+        <div className="ep-solar-groups" aria-label={ar ? "فئات منتجات الطاقة الشمسية" : "Solar product categories"}>
           {specGroups.map((group) => {
             const isOpen = Boolean(openSolarGroups[group.label]);
             return (
@@ -32,10 +35,10 @@ export function ProductDetailDisclosure({ specGroups, trends, isSolar = false }:
                   type="button"
                   className="ep-solar-group-trigger"
                   aria-expanded={isOpen}
-                  aria-label={`${group.label} equipment list`}
+                  aria-label={ar ? `قائمة معدات ${group.label}` : `${group.label} equipment list`}
                   onClick={() => toggleSolarGroup(group.label)}
                 >
-                  <span>{isOpen ? "Hide equipment" : `${group.label} equipment`}</span>
+                  <span>{isOpen ? (ar ? "إخفاء المعدات" : "Hide equipment") : ar ? `معدات ${group.label}` : `${group.label} equipment`}</span>
                   <span className="ep-morph-icon" aria-hidden="true">
                     <i />
                     <i />
@@ -60,7 +63,7 @@ export function ProductDetailDisclosure({ specGroups, trends, isSolar = false }:
             aria-expanded={specsOpen}
             onClick={() => setSpecsOpen((v) => !v)}
           >
-            <span>Technical scope &amp; specifications</span>
+            <span>{ar ? <>النطاق الفني والمواصفات</> : <>Technical scope &amp; specifications</>}</span>
             <span className="ep-morph-icon" aria-hidden="true">
               <i />
               <i />
@@ -91,7 +94,7 @@ export function ProductDetailDisclosure({ specGroups, trends, isSolar = false }:
             aria-expanded={trendsOpen}
             onClick={() => setTrendsOpen((v) => !v)}
           >
-            <span>Market applications &amp; trends ({trends.length})</span>
+            <span>{ar ? <>تطبيقات السوق واتجاهاتها ({trends.length})</> : <>Market applications &amp; trends ({trends.length})</>}</span>
             <span className="ep-morph-icon" aria-hidden="true">
               <i />
               <i />

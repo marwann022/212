@@ -1,5 +1,7 @@
 "use client";
 
+import { useSite } from "@/components/layout/Locale";
+
 import { Building2, Factory, Handshake } from "lucide-react";
 import Image from "next/image";
 import gsap from "gsap";
@@ -9,28 +11,29 @@ import { useRef } from "react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const partners = [
-  {
-    number: "01",
-    icon: Factory,
-    title: "Manufacturers",
-    detail: "Enter or expand across Gulf and North African markets with a structured commercial platform.",
-  },
-  {
-    number: "02",
-    icon: Handshake,
-    title: "Investors & Distributors",
-    detail: "Access premium international products and qualified, protected franchise opportunities.",
-  },
-  {
-    number: "03",
-    icon: Building2,
-    title: "Developers & Contractors",
-    detail: "Source innovative construction, energy, automation, and infrastructure solutions.",
-  },
-];
-
 export function WhoWeHelp() {
+  const { ar } = useSite();
+  const partners = [
+    {
+      number: "01",
+      icon: Factory,
+      title: (ar ? "المصنّعون" : "Manufacturers"),
+      detail: (ar ? "ادخل أسواق الخليج وشمال أفريقيا أو وسّع نشاطك فيها من خلال شبكة تجارية منظّمة." : "Enter or expand across Gulf and North African markets with a structured commercial platform."),
+    },
+    {
+      number: "02",
+      icon: Handshake,
+      title: (ar ? "المستثمرون والموزّعون" : "Investors & Distributors"),
+      detail: (ar ? "اكتشف منتجات عالمية متميّزة وفرص امتياز مدروسة تحفظ حقوقك." : "Access premium international products and qualified, protected franchise opportunities."),
+    },
+    {
+      number: "03",
+      icon: Building2,
+      title: (ar ? "المطوّرون والمقاولون" : "Developers & Contractors"),
+      detail: (ar ? "احصل على حلول مبتكرة للبناء والطاقة والأتمتة والبنية التحتية." : "Source innovative construction, energy, automation, and infrastructure solutions."),
+    },
+  ];
+
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -54,20 +57,20 @@ export function WhoWeHelp() {
     <section ref={root} className="who-we-help" aria-labelledby="partners-title">
       <div className="who-we-help-inner">
         <header className="editorial-intro" data-section="03">
-          <p className="section-index"><span className="tabular-nums">03</span> WHO WE HELP</p>
-          <h2 id="partners-title">Built for people<br /><em>ready to move.</em></h2>
-          <p className="who-we-help-intro">A regional platform for the people building what comes next—not another directory of listings.</p>
+          <p className="section-index"><span className="tabular-nums">03</span> {ar ? "من نخدم" : "WHO WE HELP"}</p>
+          <h2 id="partners-title">{ar ? <>شركاؤنا في<br /><em>التوسّع والنمو.</em></> : <>Built for people<br /><em>ready to move.</em></>}</h2>
+          <p className="who-we-help-intro">{ar ? "نجمع من يطوّرون المنتجات بمن يستثمرون فيها ويوزّعونها وينفّذون بها مشروعاتهم في المنطقة." : "A regional platform for the people building what comes next—not another directory of listings."}</p>
         </header>
 
         <div className="partner-visual">
           <Image
             src="/images/hero/Relations.jpg"
-            alt="Five business professionals standing together in front of an office analytics display"
+            alt={ar ? "خمسة من فريق العمل أمام شاشة لعرض البيانات في المكتب" : "Five business professionals standing together in front of an office analytics display"}
             fill
             sizes="(max-width: 900px) 100vw, 48vw"
             className="partner-image"
           />
-          <span>RELATIONSHIPS<br />BEFORE TRANSACTIONS</span>
+          <span>{ar ? <>نبني العلاقات<br />قبل عقد الصفقات</> : <>RELATIONSHIPS<br />BEFORE TRANSACTIONS</>}</span>
         </div>
 
         <div className="partner-list">

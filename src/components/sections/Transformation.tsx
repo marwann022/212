@@ -1,5 +1,7 @@
 "use client";
 
+import { useSite } from "@/components/layout/Locale";
+
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -8,6 +10,7 @@ import { useRef, useState } from "react";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function Transformation() {
+  const { ar } = useSite();
   const root = useRef<HTMLElement>(null);
   const degree = useRef<HTMLSpanElement>(null);
   const [boiling, setBoiling] = useState(false);
@@ -40,7 +43,7 @@ export function Transformation() {
               setBoiling((prev) => (prev === reached ? prev : reached));
             },
           }, 0)
-          .to(".threshold-before", { opacity: 0.22, xPercent: -8, ease: "power2.inOut" }, 0.12)
+          .to(".threshold-before", { opacity: 0.22, xPercent: ar ? 8 : -8, ease: "power2.inOut" }, 0.12)
           .to(".threshold-after", { opacity: 1, xPercent: 0, ease: "power2.inOut" }, 0.18)
           .from(".threshold-outcome", { y: 20, stagger: 0.08, ease: "power3.out" }, 0.42);
       });
@@ -125,39 +128,39 @@ export function Transformation() {
 
       <div className="threshold-stage">
         <header className="threshold-header">
-          <p className="section-index"><span className="tabular-nums">01</span> THE EXTRA DEGREE</p>
-          <p>Potential is common. The point of transformation is not.</p>
+          <p className="section-index"><span className="tabular-nums">01</span> {ar ? "الدرجة الإضافية" : "THE EXTRA DEGREE"}</p>
+          <p>{ar ? "الفرص كثيرة، والفرق في لحظة التحوّل." : "Potential is common. The point of transformation is not."}</p>
         </header>
 
-        <div className="threshold-board" aria-label="The change from 211 to 212 degrees Fahrenheit">
+        <div className="threshold-board" aria-label={ar ? "ارتفاع الحرارة من 211 إلى 212 درجة فهرنهايت" : "The change from 211 to 212 degrees Fahrenheit"}>
           <div className="threshold-side threshold-before">
             <span>211<sup className="degree-unit">°F</sup></span>
-            <small>HEAT · POTENTIAL</small>
+            <small>{ar ? "حرارة · طاقة كامنة" : "HEAT · POTENTIAL"}</small>
           </div>
 
           <div className="threshold-core">
-            <p>{boiling ? "BOILING POINT" : "THRESHOLD"}</p>
+            <p>{boiling ? (ar ? "درجة الغليان" : "BOILING POINT") : (ar ? "عتبة التحوّل" : "THRESHOLD")}</p>
             <div className="threshold-readout"><span ref={degree}>{boiling ? "212" : "211.0"}</span><sup>°F</sup></div>
             <div className="threshold-meter" aria-hidden="true"><i className="threshold-meter-fill" /><b /></div>
           </div>
 
           <div className="threshold-side threshold-after">
             <span>212<sup className="degree-unit">°F</sup></span>
-            <small>STEAM · MOVEMENT</small>
+            <small>{ar ? "بخار · حركة" : "STEAM · MOVEMENT"}</small>
           </div>
         </div>
 
         <div className="threshold-footer">
-          <h2 id="transformation-title">The extra degree<br />turns potential<br />into <em>momentum.</em></h2>
+          <h2 id="transformation-title">{ar ? <>درجة واحدة <br />تحوّل الإمكانات <br />إلى <em>حركة.</em></> : <>The extra degree<br />turns potential<br />into <em>momentum.</em></>}</h2>
           <div className="threshold-outcomes">
-            <div className="threshold-outcome"><span className="tabular-nums">01</span><strong>Strategy</strong><p>Find the exact opening worth pursuing.</p></div>
-            <div className="threshold-outcome"><span className="tabular-nums">02</span><strong>Access</strong><p>Connect the right market and decision makers.</p></div>
-            <div className="threshold-outcome"><span className="tabular-nums">03</span><strong>Execution</strong><p>Convert the opportunity into measurable movement.</p></div>
+            <div className="threshold-outcome"><span className="tabular-nums">01</span><strong>{ar ? "التخطيط" : "Strategy"}</strong><p>{ar ? "نحدّد الفرصة التي تستحق الاستثمار." : "Find the exact opening worth pursuing."}</p></div>
+            <div className="threshold-outcome"><span className="tabular-nums">02</span><strong>{ar ? "الوصول" : "Access"}</strong><p>{ar ? "نربطك بصنّاع القرار في السوق المناسبة." : "Connect the right market and decision makers."}</p></div>
+            <div className="threshold-outcome"><span className="tabular-nums">03</span><strong>{ar ? "التنفيذ" : "Execution"}</strong><p>{ar ? "نحوّل الفرصة إلى نتائج قابلة للقياس." : "Convert the opportunity into measurable movement."}</p></div>
           </div>
         </div>
 
         <p className="threshold-scroll-cue" aria-hidden="true">
-          <span>{boiling ? "KEEP SCROLLING" : "SCROLL TO REACH 212°F"}</span>
+          <span>{boiling ? (ar ? "تابع التمرير" : "KEEP SCROLLING") : (ar ? "مرّر للوصول إلى 212°F" : "SCROLL TO REACH 212°F")}</span>
         </p>
       </div>
     </section>

@@ -1,9 +1,11 @@
 "use client";
 
+import { useSite } from "@/components/layout/Locale";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useId, useRef, useState } from "react";
 import { RotateCcw, Send, Undo2 } from "lucide-react";
-import { getProduct } from "@/data/products";
+import { localPath } from "@/lib/locale";
 import {
   isSmartHomeProduct,
   validateInquiryInput,
@@ -16,16 +18,17 @@ type FormState = "idle" | "sending" | "sent";
 const FIELD_ORDER: InquiryFieldName[] = ["name", "phone", "email", "company", "description"];
 
 function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean }) {
+  const { ar, products, locale } = useSite();
   const router = useRouter();
   const searchParams = useSearchParams();
   const productSlug = includeProduct ? (searchParams.get("product") ?? "") : "";
-  const product = productSlug ? getProduct(productSlug) : undefined;
+  const product = products.find((item) => item.slug === productSlug);
   const isPendingInterest = isSmartHomeProduct(product?.slug);
   const queryStatus = searchParams.get("enquiry");
 
   const [state, setState] = useState<FormState>(queryStatus === "sent" ? "sent" : "idle");
   const [error, setError] = useState(
-    queryStatus === "error" ? "We couldn't send your enquiry. Please check your details and try again, or email us at" : "",
+    queryStatus === "error" ? (ar ? "تعذّر إرسال استفسارك. راجع البيانات وحاول مجددًا أو راسلنا على" : "We couldn't send your enquiry. Please check your details and try again, or email us at") : "",
   );
   const [fieldErrors, setFieldErrors] = useState<InquiryFieldErrors>({});
   const [submissionId, setSubmissionId] = useState("");
@@ -65,7 +68,7 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
     if (!product) return;
     setRemovedProduct({ slug: product.slug, title: product.title });
     setSubmissionId("");
-    router.replace("/contactus#enquiry", { scroll: false });
+    router.replace(localPath("/contactus#enquiry", locale), { scroll: false });
   };
 
   const handleUndoRemove = () => {
@@ -73,7 +76,7 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
     const restoredSlug = removedProduct.slug;
     setRemovedProduct(null);
     setSubmissionId("");
-    router.replace(`/contactus?product=${restoredSlug}#enquiry`, { scroll: false });
+    router.replace(localPath(`/contactus?product=${restoredSlug}#enquiry`, locale), { scroll: false });
   };
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -90,7 +93,7 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
       company: fields.get("company"),
       product: fields.get("product"),
       description: fields.get("description"),
-    });
+    }, locale);
 
     if (!validated.ok) {
       setFieldErrors(validated.fieldErrors);
@@ -107,7 +110,7 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
     setFieldErrors({});
 
     try {
-      const response = await fetch("/api/inquiry", {
+      const response = await fetch(ar ? "/api/inquiry?lang=ar" : "/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(20000),
@@ -147,7 +150,7 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
         reason instanceof Error && reason.name !== "TimeoutError"
           ? reason.message
           : "We couldn't confirm delivery. Please try again or email us at";
-      setError(message);
+      setError(ar ? "تعذّر تأكيد استلام طلبك. حاول مرة أخرى أو راسلنا على" : message);
       setState("idle");
     } finally {
       sendingRef.current = false;
@@ -166,33 +169,34 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
   const errorId = (field: InquiryFieldName) => `${idPrefix}-${field}-error`;
   const submitLabel =
     state === "sending"
-      ? "Sending…"
+      ? (ar ? "جارٍ الإرسال…" : "Sending…")
       : state === "sent"
         ? submittedAsInterest
-          ? "Interest registered"
-          : "Enquiry received"
+          ? (ar ? "تم تسجيل اهتمامك" : "Interest registered")
+          : (ar ? "استلمنا استفسارك" : "Enquiry received")
         : isPendingInterest
-          ? "Register interest"
-          : "Send enquiry";
+          ? (ar ? "سجّل اهتمامك" : "Register interest")
+          : (ar ? "أرسل استفسارك" : "Send enquiry");
 
   const descriptionPlaceholder =
-    product?.briefPlaceholder ?? "Tell us about your market, product, or partnership goals…";
+    product?.briefPlaceholder ?? (ar ? "حدّثنا عن السوق أو المنتج أو الشراكة التي تسعى إليها…" : "Tell us about your market, product, or partnership goals…");
 
   return (
     <form
       ref={formRef}
       className="detail-contact-form"
-      action="/api/inquiry"
+      action={ar ? "/api/inquiry?lang=ar" : "/api/inquiry"}
       method="post"
       noValidate
       onSubmit={onSubmit}
       aria-busy={state === "sending"}
     >
+      {fieldErrors.product && <p className="form-field-error" role="alert">{fieldErrors.product}</p>}
       {product && (
         <div className="form-product">
           <input type="hidden" name="product" value={product.slug} />
           <div>
-            <span>Product area</span>
+            <span>{ar ? "مجال المنتج" : "Product area"}</span>
             <strong>{product.title}</strong>
           </div>
           {state === "idle" && (
@@ -200,9 +204,9 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
               type="button"
               className="form-product-remove"
               onClick={handleRemoveProduct}
-              aria-label={`Remove ${product.title} from enquiry`}
+              aria-label={ar ? `إزالة ${product.title} من الاستفسار` : `Remove ${product.title} from enquiry`}
             >
-              Remove
+              {ar ? "إزالة" : "Remove"}
             </button>
           )}
         </div>
@@ -210,23 +214,24 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
 
       {!product && removedProduct && state === "idle" && (
         <div className="form-undo-bar" role="status" aria-live="polite">
-          <span>Removed <strong>{removedProduct.title}</strong>.</span>
+          <span>{ar ? <>تمت إزالة <strong>{removedProduct.title}</strong>.</> : <>Removed <strong>{removedProduct.title}</strong>.</>}</span>
           <button
             type="button"
             className="form-undo-btn"
             onClick={handleUndoRemove}
           >
             <Undo2 size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Undo</span>
+            <span>{ar ? "تراجع" : "Undo"}</span>
           </button>
         </div>
       )}
 
       <label htmlFor={`${idPrefix}-name`}>
-        Name
+        {ar ? "الاسم" : "Name"}
         <input
           id={`${idPrefix}-name`}
           name="name"
+          dir="auto"
           autoComplete="name"
           required
           maxLength={120}
@@ -243,11 +248,12 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
       </label>
 
       <label htmlFor={`${idPrefix}-phone`}>
-        Contact number
+        {ar ? "رقم الهاتف" : "Contact number"}
         <input
           id={`${idPrefix}-phone`}
           name="phone"
           type="tel"
+          dir="ltr"
           autoComplete="tel"
           required
           maxLength={40}
@@ -264,11 +270,12 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
       </label>
 
       <label htmlFor={`${idPrefix}-email`}>
-        Email
+        {ar ? "البريد الإلكتروني" : "Email"}
         <input
           id={`${idPrefix}-email`}
           name="email"
           type="email"
+          dir="ltr"
           autoComplete="email"
           required
           maxLength={254}
@@ -285,10 +292,11 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
       </label>
 
       <label htmlFor={`${idPrefix}-company`}>
-        Company (optional)
+        {ar ? "اسم الشركة (اختياري)" : "Company (optional)"}
         <input
           id={`${idPrefix}-company`}
           name="company"
+          dir="auto"
           autoComplete="organization"
           maxLength={160}
           disabled={state !== "idle"}
@@ -304,10 +312,11 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
       </label>
 
       <label className="form-description" htmlFor={`${idPrefix}-description`}>
-        Description
+        {ar ? "تفاصيل الاستفسار" : "Description"}
         <textarea
           id={`${idPrefix}-description`}
           name="description"
+          dir="auto"
           rows={4}
           required
           maxLength={5000}
@@ -326,7 +335,7 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
 
       <div className="form-honeypot" aria-hidden="true">
         <label htmlFor={`${idPrefix}-website`}>
-          Leave this empty
+          {ar ? "اترك هذا الحقل فارغًا" : "Leave this empty"}
           <input id={`${idPrefix}-website`} name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
@@ -339,7 +348,7 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
         {state === "sent" && (
           <button type="button" className="form-reset-btn" onClick={resetForm}>
             <RotateCcw size={15} strokeWidth={1.8} aria-hidden="true" />
-            <span>Send another enquiry</span>
+            <span>{ar ? "أرسل استفسارًا آخر" : "Send another enquiry"}</span>
           </button>
         )}
       </div>
@@ -347,14 +356,14 @@ function ContactFormInner({ includeProduct = false }: { includeProduct?: boolean
       {state === "sent" && (
         <p className="form-status is-success" role="status">
           {submittedAsInterest
-            ? "Thank you. Your interest has been registered."
-            : "Thank you. Your enquiry has been received."}
+            ? (ar ? "شكرًا لك. سجّلنا اهتمامك وسنتواصل معك قريبًا." : "Thank you. Your interest has been registered.")
+            : (ar ? "شكرًا لك. استلمنا استفسارك وسنتواصل معك قريبًا." : "Thank you. Your enquiry has been received.")}
         </p>
       )}
       {error && (
         <p className="form-status is-error" role="alert">
           {error.replace(/\s*info@212franchise\.com\.?\s*$/i, "")}{" "}
-          <a href="mailto:info@212franchise.com">info@212franchise.com</a>
+          <a dir="ltr" href="mailto:info@212franchise.com">info@212franchise.com</a>
         </p>
       )}
     </form>
@@ -370,18 +379,19 @@ export function ContactForm({ includeProduct = false }: { includeProduct?: boole
 }
 
 function ContactEnquiryPanelInner() {
+  const { ar } = useSite();
   const searchParams = useSearchParams();
   const productSlug = searchParams.get("product") ?? "";
   const isSmartHome = isSmartHomeProduct(productSlug);
 
   return (
     <section className="ep-contact-form-panel" id="enquiry" aria-labelledby="enquiry-heading" tabIndex={-1}>
-      <p className="ep-label"><span className="tabular-nums">02</span>{isSmartHome ? "REGISTER INTEREST" : "SEND A BRIEF"}</p>
-      <h2 id="enquiry-heading">{isSmartHome ? "Register interest." : "Send a brief."}</h2>
+      <p className="ep-label"><span className="tabular-nums">02</span>{isSmartHome ? (ar ? "تسجيل الاهتمام" : "REGISTER INTEREST") : (ar ? "تفاصيل المشروع" : "SEND A BRIEF")}</p>
+      <h2 id="enquiry-heading">{isSmartHome ? (ar ? "سجّل اهتمامك." : "Register interest.") : (ar ? "أرسل تفاصيل مشروعك." : "Send a brief.")}</h2>
       <p>
         {isSmartHome
-          ? "Franchise agreements are in progress. Tell us where you’d like to offer smart home systems."
-          : "Tell us about your project. Our team will review your brief and follow up by email or phone."}
+          ? (ar ? "اتفاقيات الامتياز قيد الإعداد. أخبرنا أين ترغب في تقديم أنظمة المنازل الذكية." : "Franchise agreements are in progress. Tell us where you’d like to offer smart home systems.")
+          : (ar ? "أخبرنا عن مشروعك. سيراجع فريقنا التفاصيل ويتواصل معك عبر البريد الإلكتروني أو الهاتف." : "Tell us about your project. Our team will review your brief and follow up by email or phone.")}
       </p>
       <ContactForm includeProduct />
     </section>
@@ -389,13 +399,14 @@ function ContactEnquiryPanelInner() {
 }
 
 export function ContactEnquiryPanel() {
+  const { ar } = useSite();
   return (
     <Suspense
       fallback={
         <section className="ep-contact-form-panel" id="enquiry" aria-labelledby="enquiry-heading" tabIndex={-1}>
-          <p className="ep-label"><span className="tabular-nums">02</span>SEND A BRIEF</p>
-          <h2 id="enquiry-heading">Send a brief.</h2>
-          <p>Tell us about your project. Our team will review your brief and follow up by email or phone.</p>
+          <p className="ep-label"><span className="tabular-nums">02</span>{ar ? "تفاصيل المشروع" : "SEND A BRIEF"}</p>
+          <h2 id="enquiry-heading">{ar ? "أرسل تفاصيل مشروعك." : "Send a brief."}</h2>
+          <p>{ar ? "أخبرنا عن مشروعك. سيراجع فريقنا التفاصيل ويتواصل معك عبر البريد الإلكتروني أو الهاتف." : "Tell us about your project. Our team will review your brief and follow up by email or phone."}</p>
           <ContactForm includeProduct />
         </section>
       }

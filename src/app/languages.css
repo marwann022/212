@@ -1,0 +1,136 @@
+:root {
+  --flow: 1;
+  --origin-start: left;
+  --origin-end: right;
+  --shade-angle: 90deg;
+}
+
+:root[dir="rtl"] {
+  --flow: -1;
+  --origin-start: right;
+  --origin-end: left;
+  --shade-angle: 270deg;
+}
+
+.header-actions {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  gap: clamp(16px, 2vw, 32px);
+}
+
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 48px;
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: .35em;
+}
+
+.language-switch:hover { text-decoration: underline; }
+.language-switch[lang="ar"] { font: 600 17px/1.5 Tahoma, Arial, sans-serif; }
+.language-switch[lang="en"] { font: 600 13px/1.5 var(--font-jakarta), sans-serif; }
+.missing-page { padding: 20vh var(--container-pad); }
+.missing-page h1 { font-size: clamp(2rem, 6vw, 5rem); }
+.missing-page a { text-decoration: underline; }
+
+@media (max-width: 1000px) {
+  .site-header .site-header-inner { grid-template-columns: 1fr auto auto; gap: 16px; }
+  .menu-trigger { min-width: 40px; }
+}
+
+/* Keep Arabic letters joined, with room for diacritics and descenders. */
+html[lang="ar"] body {
+  font-family: var(--font-jakarta), var(--font-arabic), Tahoma, sans-serif;
+}
+
+html[lang="ar"] body :is(main, header, footer, section, .site-loader) * { letter-spacing: normal; }
+html[lang="ar"] .hero-slide-img { scale: -1 1; }
+html[lang="ar"] .hero-scrim {
+  background-color: rgba(10, 18, 30, .1);
+}
+html[lang="ar"] .hero-copy, html[lang="ar"] .hero-footnote { text-wrap: pretty; }
+html[lang="ar"] :is(h1, h2, h3, h4, .ep-carousel-card-content strong, .ep-text-link) {
+  line-height: 1.28;
+}
+html[lang="ar"] :is(h1, h2, h3) em { font-style: normal; }
+html[lang="ar"] .hero-title-strong { font-weight: 600; }
+html[lang="ar"] .hero-copy { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.75; }
+html[lang="ar"] :is(.desktop-nav > a, .nav-products > a, .nav-cta, .hero-ind-label, .hero-btn-primary, .hero-btn-secondary, .ep-carousel-tab) {
+  font-size: 16px;
+}
+html[lang="ar"] :is(.hero-footnote, .nav-products-menu a, .ep-carousel-card-summary, .site-footer, .sector-panel-detail p) {
+  font-size: 15px;
+  line-height: 1.65;
+}
+html[lang="ar"] :is(.section-index, .ep-label, .ep-plain-button, .ep-carousel-card-action, .ep-carousel-card-eyebrow, .ep-detail-hero-top, .journey-rail button, .sector-panel-copy > p, .threshold-core > p, .threshold-side small, .detail-contact-form label) {
+  font-size: 14px;
+}
+html[lang="ar"] .ep-about-purpose-statements article p { line-height: 1.5; }
+html[lang="ar"] .ep-contact-hero { height: auto; min-height: clamp(510px, 55vw, 690px); }
+html[lang="ar"] .ep-contact-hero h1 { margin-block: 28px 22px; font-size: clamp(42px, 6.2vw, 98px); }
+html[lang="ar"] .hero-copy-block { justify-self: start; }
+html[lang="ar"] .ep-detail-hero h1 { max-width: 16em; }
+html[lang="ar"] .build-copy h3 { max-width: 10em; }
+html[lang="ar"] .ep-detail-edge-link strong { line-height: 1.4; }
+html[lang="ar"] .detail-contact-form :is(input, textarea):placeholder-shown,
+html[lang="ar"] .ep-contact-channel span[dir="ltr"] { text-align: right; }
+html[lang="ar"] .detail-contact-form textarea::placeholder { direction: rtl; }
+html[lang="ar"] .mobile-products-menu.is-open { max-height: 42rem; }
+
+/* Numeric readouts have their own direction independent of the surrounding layout. */
+:is(.threshold-side > span, .threshold-readout, .site-loader-readout, .route-loading-degree,
+    .ep-about-threshold-grid strong, .ep-about-intro-visual-mark bdi) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+
+
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right,
+    .lucide-chevron-left, .lucide-send, .lucide-undo-2, .lucide-rotate-ccw, .ep-carousel-drawing svg) {
+  scale: -1 1;
+}
+
+@media (min-width: 801px) {
+  [dir="rtl"] .sector-panel-collapsed-title {
+    transform: rotate(90deg) translateY(-50%);
+    transform-origin: right bottom;
+    line-height: 1.4;
+    font-size: clamp(14px, 2.3vh, 18px);
+  }
+  [dir="rtl"] .sector-panel-copy h3 { font-size: clamp(30px, min(3.8vw, 6vh), 64px); }
+  [dir="rtl"] .sector-film { min-height: 490px; }
+}
+
+@media (max-width: 800px) {
+  html[lang="ar"] .sector-panel-collapsed-title { font-size: 16px; line-height: 1.4; }
+  html[lang="ar"] :is(.hero-btn-primary, .hero-btn-secondary, .ep-carousel-tab) { font-size: 14px; padding-inline: 12px; }
+  html[lang="ar"] .ep-contact-hero { min-height: 460px; }
+  html[lang="ar"] .ep-contact-hero h1 { font-size: clamp(40px, 10vw, 64px); }
+}
+
+@media (max-width: 650px) {
+  html[lang="ar"] .hero-ind-label { font-size: clamp(11px, 3.35vw, 13px); }
+  html[lang="ar"] .hero-indicators { gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html[lang="ar"] .hero-controls-group { gap: 10px; }
+  html[lang="ar"] .hero-footnote { font-size: 14px; }
+  html[lang="ar"] .hero-actions { gap: 8px; }
+  html[lang="ar"] .threshold-footer h2 { font-size: clamp(21px, 6vw, 28px); }
+  html[lang="ar"] .threshold-footer h2 br { display: none; }
+  html[lang="ar"] .threshold-outcome { padding-block: 6px; }
+  html[lang="ar"] .threshold-side small { font-size: 12px; }
+  html[lang="ar"] .footer-bottom { gap: 16px; flex-wrap: wrap; }
+  html[lang="ar"] .sector-panel-detail { flex-wrap: wrap; }
+  html[lang="ar"] .ep-detail-hero-top { gap: 12px; }
+}
+
+@media (max-width: 650px) and (max-height: 640px) {
+  html[lang="ar"] .threshold-stage { padding-block: 12px; }
+  html[lang="ar"] .threshold-footer { padding-top: 8px; }
+  html[lang="ar"] .threshold-outcome { padding-block: 4px; }
+  html[lang="ar"] .threshold-scroll-cue { margin-top: 2px; }
+}
